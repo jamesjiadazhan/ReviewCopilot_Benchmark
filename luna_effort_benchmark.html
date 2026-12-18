@@ -1,0 +1,331 @@
+<title>Luna Effort Benchmark</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a single reading column (report) with full-width chart/table blocks; sections follow the screening pipeline. */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --ink: #17202b;
+  --ink-2: #5b6573;
+  --rule: #dfe3e9;
+  --grid: #e8ebef;
+  --axis: #bcc3cc;
+  --accent: #1d5fa8;
+  --accent-soft: #e5eef9;
+  --good: #116a2b;
+  --good-soft: #e3f3e7;
+  --warn: #8a5a00;
+  --warn-soft: #fbf1db;
+  --s-orig: #8b929c;
+  --s-orig2: #b9bec5;
+  --s-none: #257de0;
+  --s-low: #f47230;
+  --s-medium: #00b894;
+  --font-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1318; --surface: #171c23; --ink: #e8ecf1; --ink-2: #9aa4b1; --rule: #2a323d; --grid: #252c36; --axis: #48525e;
+    --accent: #79aef0; --accent-soft: #1a2a40; --good: #5ccf7e; --good-soft: #15301f; --warn: #e5b450; --warn-soft: #33290f;
+    --s-orig: #8d949e; --s-orig2: #5d646d; --s-none: #338ced; --s-low: #e76624; --s-medium: #00a888;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1318; --surface: #171c23; --ink: #e8ecf1; --ink-2: #9aa4b1; --rule: #2a323d; --grid: #252c36; --axis: #48525e;
+  --accent: #79aef0; --accent-soft: #1a2a40; --good: #5ccf7e; --good-soft: #15301f; --warn: #e5b450; --warn-soft: #33290f;
+  --s-orig: #8d949e; --s-orig2: #5d646d; --s-none: #338ced; --s-low: #e76624; --s-medium: #00a888;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+.wrap { max-width: 1040px; margin: 0 auto; display: grid; gap: 40px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: clamp(30px, 4.2vw, 42px); font-weight: 600; letter-spacing: -0.01em; }
+h2 { font-size: 24px; font-weight: 600; }
+h3 { font-size: 17px; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.lede { color: var(--ink-2); font-size: 16px; }
+header { display: grid; gap: 12px; }
+section { display: grid; gap: 16px; min-width: 0; }
+.section-head { display: grid; gap: 6px; border-top: 2px solid var(--ink); padding-top: 14px; }
+.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 20px; display: grid; gap: 14px; min-width: 0; }
+.findings { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.finding { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 18px; display: grid; gap: 6px; align-content: start; }
+.finding .k { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+.finding .v { font-family: var(--font-display); font-size: 22px; font-weight: 600; }
+.finding p { font-size: 14px; color: var(--ink-2); }
+.pill { display: inline-block; font-family: var(--font-mono); font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; font-size: 12.5px; color: var(--ink-2); background: var(--bg); line-height: 1.3; }
+th.num { min-width: 88px; white-space: normal; font-family: var(--font-body); font-size: 12.5px; }
+#tblDatasets td:first-child, #tblFtDatasets td:last-child { min-width: 240px; }
+#tblRuns td:first-child, #tblRuns td:nth-child(2) { min-width: 160px; }
+tbody tr:last-child td { border-bottom: none; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--font-mono); font-size: 13.5px; white-space: nowrap; }
+th.num { text-align: right; }
+td .sub { display: block; color: var(--ink-2); font-size: 12px; }
+tr.group td { background: var(--bg); font-weight: 600; font-size: 13px; }
+.best { color: var(--good); font-weight: 600; }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 7px; vertical-align: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; }
+.chart { position: relative; min-width: 0; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { fill: var(--ink-2); font-family: var(--font-body); font-size: 12px; }
+.chart .grid { stroke: var(--grid); stroke-width: 1; }
+.chart .base { stroke: var(--axis); stroke-width: 1; }
+.chart .bar { transition: opacity .15s; }
+.chart .hit { fill: transparent; cursor: default; }
+.chart.hovering .bar { opacity: .35; }
+.chart.hovering .bar.on { opacity: 1; }
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 12.5px; line-height: 1.4; padding: 7px 10px; border-radius: 6px; white-space: nowrap; transform: translate(-50%, -100%); margin-top: -8px; z-index: 2; }
+.tip b { font-weight: 600; }
+.defs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.def { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 16px; display: grid; gap: 6px; align-content: start; }
+.def .formula { font-family: var(--font-mono); font-size: 12.5px; color: var(--accent); }
+.def p { font-size: 14px; color: var(--ink-2); }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 12px 14px; font-size: 14px; }
+.note b { color: var(--warn); }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 6px; max-width: 72ch; }
+footer { color: var(--ink-2); font-size: 13px; border-top: 1px solid var(--rule); padding-top: 14px; }
+code { font-family: var(--font-mono); font-size: 0.92em; }
+@media (prefers-reduced-motion: reduce) { .chart .bar { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <nav style="display:flex;gap:16px;flex-wrap:wrap;font-size:14px"><a href="index.html" style="color:var(--accent)">← Benchmark home</a><a href="ai_reviewers_benchmark.html" style="color:var(--accent)">AI reviewer strategies</a><a href="https://github.com/jamesjiadazhan/ReviewCopilot" style="color:var(--accent)">ReviewCopilot app</a></nav>
+    <div class="eyebrow">ReviewCopilot · validation benchmark · 16 Dec 2026</div>
+    <h1>Luna Effort Benchmark</h1>
+    <p class="lede">GPT-6 Luna at three reasoning-effort levels, re-screening the four published ReviewCopilot example reviews with their original PICOS criteria, compared with the human decisions and the original GPT-4-era runs.</p>
+  </header>
+
+  <section aria-labelledby="h-find">
+    <div class="section-head"><h2 id="h-find">Key findings</h2></div>
+    <div class="findings">
+      <div class="finding"><div class="k">Title / abstract</div><div class="v">Use effort <span class="pill">none</span> at T&nbsp;=&nbsp;0</div><p>Highest (or tied) recall of the three Luna settings on every review, so closest to the original, and the cheapest. More reasoning made Luna stricter at this stage.</p></div>
+      <div class="finding"><div class="k">Full text</div><div class="v">Use effort <span class="pill">medium</span></div><p>Best recall of the Luna settings on both reviews, with higher specificity than either original run. On Juice it beats original run 1 on both measures.</p></div>
+      <div class="finding"><div class="k">Cost of the whole benchmark</div><div class="v" id="totalCost"></div><p>All six datasets at one effort level cost about $1–1.50. Every run finished with 0 errors.</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-data">
+    <div class="section-head"><h2 id="h-data">Datasets</h2><p class="lede">Each review's records, the human decisions used as ground truth, and how many records the original pre-AI keyword and abstract-length rules remove before any AI call.</p></div>
+    <div class="table-wrap"><table id="tblDatasets"></table></div>
+    <div class="table-wrap"><table id="tblFtDatasets"></table></div>
+  </section>
+
+  <section aria-labelledby="h-runs">
+    <div class="section-head"><h2 id="h-runs">Runs compared</h2><p class="lede">GPT-6 models accept temperature 0 only when reasoning is off (effort <code>none</code>); at <code>low</code> and <code>medium</code> they run at their default temperature of 1. Prompts, criteria, batch size (2) and pre-AI rules are identical across the Luna runs.</p></div>
+    <div class="table-wrap"><table id="tblRuns"></table></div>
+  </section>
+
+  <section aria-labelledby="h-defs">
+    <div class="section-head"><h2 id="h-defs">How each metric is defined</h2></div>
+    <div class="defs">
+      <div class="def"><h3>Recall</h3><div class="formula">AI included ÷ studies humans finally included</div><p>Of the studies that ended up in the published review (<code>Full_text_include</code>), the share the AI kept. The original alignment script's headline metric. Missing one of these drops a study from the review.</p></div>
+      <div class="def"><h3>Sensitivity</h3><div class="formula">AI included ÷ records humans advanced</div><p>Title/abstract only. Of the records humans sent on to full-text review (<code>Full_text_include</code> + <code>Full_text_exclude</code>), the share the AI also sent on.</p></div>
+      <div class="def"><h3>Specificity</h3><div class="formula">AI excluded ÷ records humans excluded</div><p>Of the records humans excluded at that stage, the share the AI also excluded. Higher means fewer irrelevant papers for humans to read.</p></div>
+    </div>
+    <p class="note"><b>Two cases where metrics coincide.</b> Meijboom_2022 and prediabetes only record the final decision, so the records humans advanced are exactly the final includes and title/abstract sensitivity equals recall. At full text, a PDF's human decision is its final decision, so full-text recall and sensitivity are the same quantity; it is reported once, as recall.</p>
+  </section>
+
+  <section aria-labelledby="h-ta">
+    <div class="section-head"><h2 id="h-ta">Title / abstract screening</h2><p class="lede">One run per setting on every record of each review (6,053 records in total).</p></div>
+    <div class="legend" id="legendTa"></div>
+
+    <div class="panel"><h3>Recall: finally included studies kept</h3><div class="chart" id="chTaRecall"></div><div class="table-wrap"><table id="tblTaRecall"></table></div></div>
+    <div class="panel"><h3>Sensitivity: records humans advanced to full text, kept</h3><div class="chart" id="chTaSens"></div><div class="table-wrap"><table id="tblTaSens"></table></div></div>
+    <div class="panel"><h3>Specificity: records humans excluded, also excluded</h3><div class="chart" id="chTaSpec"></div><div class="table-wrap"><table id="tblTaSpec"></table></div></div>
+    <div class="panel"><h3>Workload and cost</h3><p class="lede">Workload saved is the share of all records the AI excluded, which a human would not need to read.</p><div class="table-wrap"><table id="tblTaCost"></table></div></div>
+  </section>
+
+  <section aria-labelledby="h-ft">
+    <div class="section-head"><h2 id="h-ft">Full-text screening</h2><p class="lede">Every PDF in each folder, scored against the human final decision. Fiber's truth is the folder humans filed each PDF in; Juice's is the human decision per title, matched to each PDF by title. The original runs are shown as published (two runs each).</p></div>
+    <div class="legend" id="legendFt"></div>
+    <div class="panel"><h3>Recall: included studies kept</h3><div class="chart" id="chFtRecall"></div><div class="table-wrap"><table id="tblFtRecall"></table></div></div>
+    <div class="panel"><h3>Specificity: excluded studies excluded</h3><div class="chart" id="chFtSpec"></div><div class="table-wrap"><table id="tblFtSpec"></table></div></div>
+    <div class="panel"><h3>Decision counts and cost</h3><div class="table-wrap"><table id="tblFtCounts"></table></div></div>
+  </section>
+
+  <section aria-labelledby="h-notes">
+    <div class="section-head"><h2 id="h-notes">Notes and limitations</h2></div>
+    <ul class="plain">
+      <li>Each setting was run once. At <code>low</code> and <code>medium</code>, temperature 1 means a repeat run can flip a few borderline decisions.</li>
+      <li>The original runs used GPT-4 Turbo (Juice title/abstract: GPT-4.1-mini) at temperature 0 with the original prompt. Luna runs use the app's prompt, which adds a rule for title/abstract: exclude only when the abstract clearly shows a criterion is not met.</li>
+      <li>Fiber is the hardest dataset for every Luna setting. Its criteria say "exclude studies with no comparator" yet list case reports as eligible, and "exclude fiber alone"; humans applied them leniently. Sending the missed records through the original prompt word for word gave the same exclusions on current models.</li>
+      <li>Full-text sets are small (85 and 44 PDFs), so one decision moves recall by 4.5 points (Juice) or 5.3 points (Fiber).</li>
+      <li>Costs are measured from the API's token counts at GPT-6 Luna's list price ($0.10 input / $0.50 output per million tokens).</li>
+    </ul>
+  </section>
+
+  <footer>Generated from <code>examples/evaluate_examples.py</code> results (<code>workspace/examples/results_none|low|medium</code>). Reproduce with <code>EFFORT=none examples/run_examples.sh openai gpt-6-luna</code>.</footer>
+</div>
+
+<script>
+const DATA = {"ta":{"juice_ta":{"original":{"recall_n":22,"recall_d":22,"sens_n":61,"sens_d":85,"spec_n":1081,"spec_d":1098,"ai_includes":78,"saved":0.9340659340659341,"cost":null,"settings":"published run (GPT-4 era, T=0)"},"none":{"recall_n":22,"recall_d":22,"sens_n":60,"sens_d":85,"spec_n":1081,"spec_d":1098,"ai_includes":77,"saved":0.9349112426035503,"cost":0.166012,"settings":"gpt-6-luna effort=none T=0.0"},"low":{"recall_n":22,"recall_d":22,"sens_n":60,"sens_d":85,"spec_n":1082,"spec_d":1098,"ai_includes":76,"saved":0.9357565511411665,"cost":0.197625,"settings":"gpt-6-luna effort=low T=default"},"medium":{"recall_n":22,"recall_d":22,"sens_n":58,"sens_d":85,"spec_n":1077,"spec_d":1098,"ai_includes":79,"saved":0.9332206255283179,"cost":0.237555,"settings":"gpt-6-luna effort=medium T=default"}},"fiber_ta":{"original":{"recall_n":19,"recall_d":19,"sens_n":30,"sens_d":53,"spec_n":386,"spec_d":429,"ai_includes":73,"saved":0.8485477178423236,"cost":null,"settings":"published run (GPT-4 era, T=0)"},"none":{"recall_n":16,"recall_d":19,"sens_n":30,"sens_d":53,"spec_n":357,"spec_d":429,"ai_includes":102,"saved":0.7883817427385892,"cost":0.064745,"settings":"gpt-6-luna effort=none T=0.0"},"low":{"recall_n":14,"recall_d":19,"sens_n":25,"sens_d":53,"spec_n":386,"spec_d":429,"ai_includes":68,"saved":0.8589211618257262,"cost":0.080756,"settings":"gpt-6-luna effort=low T=default"},"medium":{"recall_n":13,"recall_d":19,"sens_n":26,"sens_d":53,"spec_n":378,"spec_d":429,"ai_includes":77,"saved":0.8402489626556017,"cost":0.110566,"settings":"gpt-6-luna effort=medium T=default"}},"meijboom_ta":{"original":{"recall_n":36,"recall_d":37,"sens_n":36,"sens_d":37,"spec_n":585,"spec_d":845,"ai_includes":296,"saved":0.6643990929705215,"cost":null,"settings":"published run (GPT-4 era, T=0)"},"none":{"recall_n":35,"recall_d":37,"sens_n":35,"sens_d":37,"spec_n":689,"spec_d":845,"ai_includes":191,"saved":0.7834467120181405,"cost":0.120831,"settings":"gpt-6-luna effort=none T=0.0"},"low":{"recall_n":34,"recall_d":37,"sens_n":34,"sens_d":37,"spec_n":714,"spec_d":845,"ai_includes":165,"saved":0.8129251700680272,"cost":0.145232,"settings":"gpt-6-luna effort=low T=default"},"medium":{"recall_n":34,"recall_d":37,"sens_n":34,"sens_d":37,"spec_n":713,"spec_d":845,"ai_includes":166,"saved":0.8117913832199546,"cost":0.173811,"settings":"gpt-6-luna effort=medium T=default"}},"prediabetes_ta":{"original":{"recall_n":45,"recall_d":45,"sens_n":45,"sens_d":45,"spec_n":2864,"spec_d":3461,"ai_includes":642,"saved":0.8168853394181403,"cost":null,"settings":"published run (GPT-4 era, T=0)"},"none":{"recall_n":44,"recall_d":45,"sens_n":44,"sens_d":45,"spec_n":3123,"spec_d":3461,"ai_includes":382,"saved":0.8910439247005134,"cost":0.530268,"settings":"gpt-6-luna effort=none T=0.0"},"low":{"recall_n":43,"recall_d":45,"sens_n":43,"sens_d":45,"spec_n":3146,"spec_d":3461,"ai_includes":358,"saved":0.8978893325727324,"cost":0.650545,"settings":"gpt-6-luna effort=low T=default"},"medium":{"recall_n":43,"recall_d":45,"sens_n":43,"sens_d":45,"spec_n":3120,"spec_d":3461,"ai_includes":384,"saved":0.8904734740444952,"cost":0.815676,"settings":"gpt-6-luna effort=medium T=default"}}},"ft":{"juice_ft":{"orig. 1":{"tp":18,"fn":4,"fp":26,"tn":35,"cost":null,"settings":"published run (GPT-4 era, T=0)"},"orig. 2":{"tp":21,"fn":1,"fp":32,"tn":30,"cost":null,"settings":"published run (GPT-4 era, T=0)"},"none":{"tp":12,"fn":10,"fp":0,"tn":62,"cost":0.083726,"settings":"gpt-6-luna effort=none T=0.0"},"low":{"tp":15,"fn":7,"fp":8,"tn":54,"cost":0.087121,"settings":"gpt-6-luna effort=low T=default"},"medium":{"tp":20,"fn":2,"fp":9,"tn":53,"cost":0.094687,"settings":"gpt-6-luna effort=medium T=default"}},"fiber_ft":{"orig. 1":{"tp":19,"fn":0,"fp":14,"tn":10,"cost":null,"settings":"published run (GPT-4 era, T=0)"},"orig. 2":{"tp":16,"fn":3,"fp":9,"tn":16,"cost":null,"settings":"published run (GPT-4 era, T=0)"},"none":{"tp":10,"fn":9,"fp":9,"tn":16,"cost":0.038496,"settings":"gpt-6-luna effort=none T=0.0"},"low":{"tp":9,"fn":10,"fp":7,"tn":18,"cost":0.039728,"settings":"gpt-6-luna effort=low T=default"},"medium":{"tp":11,"fn":8,"fp":6,"tn":19,"cost":0.045043,"settings":"gpt-6-luna effort=medium T=default"}}},"sizes":{"juice_ta":{"records":1183,"advanced":85,"final":22,"ta_excluded":1098,"pre_ai_excluded":145,"sent_to_ai":1038},"fiber_ta":{"records":482,"advanced":53,"final":19,"ta_excluded":429,"pre_ai_excluded":72,"sent_to_ai":410},"meijboom_ta":{"records":882,"advanced":37,"final":37,"ta_excluded":845,"pre_ai_excluded":94,"sent_to_ai":788},"prediabetes_ta":{"records":3506,"advanced":45,"final":45,"ta_excluded":3461,"pre_ai_excluded":326,"sent_to_ai":3180},"juice_ft":{"pdfs":85,"human_include":22,"human_exclude":63},"fiber_ft":{"pdfs":44,"human_include":19,"human_exclude":25}}};
+
+const NAMES = { juice_ta: "Juice", fiber_ta: "Fiber", meijboom_ta: "Meijboom_2022", prediabetes_ta: "prediabetes", juice_ft: "Juice", fiber_ft: "Fiber" };
+const TOPICS = {
+  juice_ta: "100% orange juice and markers of oxidative stress and inflammation in generally healthy adults",
+  fiber_ta: "Fiber-containing enteral nutrition in adult critical-care patients (safety, adverse events)",
+  meijboom_ta: "Switching from TNFα-inhibitor originators to biosimilars (etanercept, infliximab, adalimumab)",
+  prediabetes_ta: "Non-surgical interventions for adults with prediabetes; randomized trials with glucose outcomes",
+};
+const ORIG_MODEL = { juice_ta: "GPT-4.1-mini", fiber_ta: "GPT-4 Turbo", meijboom_ta: "GPT-4 Turbo", prediabetes_ta: "GPT-4 Turbo", juice_ft: "GPT-4 Turbo", fiber_ft: "GPT-4 Turbo" };
+const TA_RUNS = [
+  { key: "original", label: "Original (GPT-4 era, T=0)", color: "var(--s-orig)" },
+  { key: "none", label: "Luna · none (T=0)", color: "var(--s-none)" },
+  { key: "low", label: "Luna · low", color: "var(--s-low)" },
+  { key: "medium", label: "Luna · medium", color: "var(--s-medium)" },
+];
+const FT_RUNS = [
+  { key: "orig. 1", label: "Original run 1", color: "var(--s-orig)" },
+  { key: "orig. 2", label: "Original run 2", color: "var(--s-orig2)" },
+  { key: "none", label: "Luna · none (T=0)", color: "var(--s-none)" },
+  { key: "low", label: "Luna · low", color: "var(--s-low)" },
+  { key: "medium", label: "Luna · medium", color: "var(--s-medium)" },
+];
+const TA_SETS = ["juice_ta", "fiber_ta", "meijboom_ta", "prediabetes_ta"];
+const FT_SETS = ["juice_ft", "fiber_ft"];
+
+const pct = (x) => (x * 100).toFixed(1) + "%";
+const money = (x) => (x == null ? "–" : "$" + x.toFixed(x < 0.1 ? 3 : 2));
+const fmtInt = (x) => x.toLocaleString("en-US");
+const el = (id) => document.getElementById(id);
+
+function legend(id, runs) {
+  el(id).innerHTML = runs.map((r) => `<span><i class="swatch" style="background:${r.color}"></i>${r.label}</span>`).join("");
+}
+
+// Grouped vertical bar chart, 0–100%, with hover tooltip. rows: [{group, runKey, value, detail}]
+function barChart(id, groups, runs, getter) {
+  const W = 900, H = 300, m = { t: 14, r: 8, b: 34, l: 44 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const gw = iw / groups.length, pad = gw * 0.16, bw = Math.min(30, (gw - 2 * pad) / runs.length - 2);
+  const y = (v) => m.t + ih - v * ih;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${id}">`;
+  for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+    s += `<line class="${t === 0 ? "base" : "grid"}" x1="${m.l}" x2="${W - m.r}" y1="${y(t)}" y2="${y(t)}"/>`;
+    s += `<text x="${m.l - 8}" y="${y(t) + 4}" text-anchor="end">${t * 100}%</text>`;
+  }
+  const bars = [];
+  groups.forEach((g, gi) => {
+    const x0 = m.l + gi * gw + (gw - runs.length * (bw + 2)) / 2;
+    runs.forEach((r, ri) => {
+      const d = getter(g, r.key);
+      if (!d) return;
+      const x = x0 + ri * (bw + 2), top = y(d.v), h = Math.max(0, y(0) - top);
+      const rr = Math.min(4, h);
+      const path = h > 0
+        ? `M${x},${y(0)} V${top + rr} Q${x},${top} ${x + rr},${top} H${x + bw - rr} Q${x + bw},${top} ${x + bw},${top + rr} V${y(0)} Z`
+        : "";
+      bars.push({ g, r, d, x, top });
+      s += `<path class="bar" data-i="${bars.length - 1}" d="${path}" fill="${r.color}"/>`;
+    });
+    s += `<text x="${m.l + gi * gw + gw / 2}" y="${H - 10}" text-anchor="middle" style="fill:var(--ink);font-weight:500">${NAMES[g]}</text>`;
+  });
+  bars.forEach((b, i) => { s += `<rect class="hit" data-i="${i}" x="${b.x - 1}" y="${m.t}" width="${bw + 2}" height="${ih}"/>`; });
+  s += `</svg><div class="tip" hidden></div>`;
+  const box = el(id);
+  box.innerHTML = s;
+  const svg = box.querySelector("svg"), tip = box.querySelector(".tip");
+  box.querySelectorAll(".hit").forEach((h) => {
+    h.addEventListener("mouseenter", () => {
+      const b = bars[+h.dataset.i];
+      box.classList.add("hovering");
+      box.querySelectorAll(".bar").forEach((p) => p.classList.toggle("on", p.dataset.i === h.dataset.i));
+      tip.innerHTML = `<b>${NAMES[b.g]} · ${b.r.label}</b><br>${pct(b.d.v)} (${b.d.detail})`;
+      const sc = svg.getBoundingClientRect().width / W;
+      tip.style.left = (b.x + bw / 2) * sc + "px";
+      tip.style.top = b.top * sc + "px";
+      tip.hidden = false;
+    });
+    h.addEventListener("mouseleave", () => { box.classList.remove("hovering"); tip.hidden = true; });
+  });
+}
+
+// Metric table: rows = runs, columns = datasets; best Luna value per dataset is marked.
+function metricTable(id, sets, runs, getter) {
+  const head = `<thead><tr><th>Run</th>${sets.map((g) => `<th class="num">${NAMES[g]}</th>`).join("")}</tr></thead>`;
+  const best = {};
+  sets.forEach((g) => {
+    const vals = runs.filter((r) => ["none", "low", "medium"].includes(r.key)).map((r) => getter(g, r.key)).filter(Boolean).map((d) => d.v);
+    best[g] = Math.max(...vals);
+  });
+  const body = runs.map((r) => `<tr><td><i class="swatch" style="background:${r.color}"></i>${r.label}</td>${sets.map((g) => {
+    const d = getter(g, r.key);
+    if (!d) return `<td class="num">–</td>`;
+    const isBest = ["none", "low", "medium"].includes(r.key) && d.v === best[g];
+    return `<td class="num${isBest ? " best" : ""}">${pct(d.v)}<span class="sub">${d.detail}</span></td>`;
+  }).join("")}</tr>`).join("");
+  el(id).innerHTML = head + `<tbody>${body}</tbody>`;
+}
+
+const ta = (field) => (g, k) => {
+  const d = DATA.ta[g][k];
+  if (!d) return null;
+  return { v: d[field + "_n"] / d[field + "_d"], detail: `${fmtInt(d[field + "_n"])} / ${fmtInt(d[field + "_d"])}` };
+};
+const ft = (field) => (g, k) => {
+  const d = DATA.ft[g][k];
+  if (!d) return null;
+  if (field === "recall") return { v: d.tp / (d.tp + d.fn), detail: `${d.tp} / ${d.tp + d.fn}` };
+  return { v: d.tn / (d.tn + d.fp), detail: `${d.tn} / ${d.tn + d.fp}` };
+};
+
+// ---------- datasets
+const S = DATA.sizes;
+el("tblDatasets").innerHTML = `<thead><tr><th>Review (title/abstract)</th><th class="num">Records</th><th class="num">Removed before AI</th><th class="num">Sent to AI</th><th class="num">Human: advanced to full text</th><th class="num">Human: finally included</th><th class="num">Human: excluded at title/abstract</th></tr></thead><tbody>` +
+  TA_SETS.map((g) => `<tr><td><b>${NAMES[g]}</b><span class="sub">${TOPICS[g]}</span></td><td class="num">${fmtInt(S[g].records)}</td><td class="num">${fmtInt(S[g].pre_ai_excluded)}</td><td class="num">${fmtInt(S[g].sent_to_ai)}</td><td class="num">${fmtInt(S[g].advanced)}</td><td class="num">${fmtInt(S[g].final)}</td><td class="num">${fmtInt(S[g].ta_excluded)}</td></tr>`).join("") +
+  `<tr class="group"><td>Total</td>${["records", "pre_ai_excluded", "sent_to_ai", "advanced", "final", "ta_excluded"].map((f) => `<td class="num">${fmtInt(TA_SETS.reduce((a, g) => a + S[g][f], 0))}</td>`).join("")}</tr></tbody>`;
+el("tblFtDatasets").innerHTML = `<thead><tr><th>Review (full text)</th><th class="num">PDFs</th><th class="num">Human: included</th><th class="num">Human: excluded</th><th>Source of truth</th></tr></thead><tbody>` +
+  `<tr><td><b>Juice</b></td><td class="num">${S.juice_ft.pdfs}</td><td class="num">${S.juice_ft.human_include}</td><td class="num">${S.juice_ft.human_exclude}</td><td>Human full-text decision per title, matched to each PDF by title (84 of 85 matched)</td></tr>` +
+  `<tr><td><b>Fiber</b></td><td class="num">${S.fiber_ft.pdfs}</td><td class="num">${S.fiber_ft.human_include}</td><td class="num">${S.fiber_ft.human_exclude}</td><td>Folder each PDF was filed in by the reviewers (included / excluded)</td></tr></tbody>`;
+
+// ---------- runs
+const taCost = (k) => TA_SETS.reduce((a, g) => a + (DATA.ta[g][k]?.cost || 0), 0);
+const ftCost = (k) => FT_SETS.reduce((a, g) => a + (DATA.ft[g][k]?.cost || 0), 0);
+el("tblRuns").innerHTML = `<thead><tr><th>Run</th><th>Model</th><th>Reasoning effort</th><th>Temperature sent</th><th class="num">Cost: title/abstract (4 reviews)</th><th class="num">Cost: full text (2 reviews)</th></tr></thead><tbody>` +
+  `<tr><td><i class="swatch" style="background:var(--s-orig)"></i>Original (published)</td><td>GPT-4 Turbo; Juice title/abstract GPT-4.1-mini</td><td>– (no reasoning)</td><td>0</td><td class="num">–</td><td class="num">–</td></tr>` +
+  [["none", "none", "0"], ["low", "low", "default (1)"], ["medium", "medium", "default (1)"]].map(([k, e, t]) => {
+    const r = TA_RUNS.find((x) => x.key === k);
+    return `<tr><td><i class="swatch" style="background:${r.color}"></i>${r.label}</td><td>GPT-6 Luna</td><td>${e}</td><td>${t}</td><td class="num">${money(taCost(k))}</td><td class="num">${money(ftCost(k))}</td></tr>`;
+  }).join("") + `</tbody>`;
+el("totalCost").textContent = money(["none", "low", "medium"].reduce((a, k) => a + taCost(k) + ftCost(k), 0)) + " for 18 runs";
+
+// ---------- title / abstract
+legend("legendTa", TA_RUNS);
+barChart("chTaRecall", TA_SETS, TA_RUNS, ta("recall"));   metricTable("tblTaRecall", TA_SETS, TA_RUNS, ta("recall"));
+barChart("chTaSens", TA_SETS, TA_RUNS, ta("sens"));       metricTable("tblTaSens", TA_SETS, TA_RUNS, ta("sens"));
+barChart("chTaSpec", TA_SETS, TA_RUNS, ta("spec"));       metricTable("tblTaSpec", TA_SETS, TA_RUNS, ta("spec"));
+el("tblTaCost").innerHTML = `<thead><tr><th>Run</th>${TA_SETS.map((g) => `<th class="num">${NAMES[g]}</th>`).join("")}</tr></thead><tbody>` +
+  TA_RUNS.map((r) => `<tr><td><i class="swatch" style="background:${r.color}"></i>${r.label}</td>${TA_SETS.map((g) => {
+    const d = DATA.ta[g][r.key];
+    return `<td class="num">${pct(d.saved)} saved<span class="sub">${fmtInt(d.ai_includes)} AI includes · ${money(d.cost)}</span></td>`;
+  }).join("")}</tr>`).join("") + `</tbody>`;
+
+// ---------- full text
+legend("legendFt", FT_RUNS);
+barChart("chFtRecall", FT_SETS, FT_RUNS, ft("recall"));   metricTable("tblFtRecall", FT_SETS, FT_RUNS, ft("recall"));
+barChart("chFtSpec", FT_SETS, FT_RUNS, ft("spec"));       metricTable("tblFtSpec", FT_SETS, FT_RUNS, ft("spec"));
+el("tblFtCounts").innerHTML = `<thead><tr><th>Run</th>${FT_SETS.map((g) => `<th class="num">${NAMES[g]}: TP / FN / FP / TN</th>`).join("")}<th class="num">Cost (both)</th></tr></thead><tbody>` +
+  FT_RUNS.map((r) => `<tr><td><i class="swatch" style="background:${r.color}"></i>${r.label}</td>${FT_SETS.map((g) => {
+    const d = DATA.ft[g][r.key];
+    return `<td class="num">${d.tp} / ${d.fn} / ${d.fp} / ${d.tn}</td>`;
+  }).join("")}<td class="num">${money(r.key.startsWith("orig") ? null : ftCost(r.key))}</td></tr>`).join("") +
+  `</tbody>`;
+</script>

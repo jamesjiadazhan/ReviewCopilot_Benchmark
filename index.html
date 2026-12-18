@@ -1,0 +1,183 @@
+<title>ReviewCopilot Benchmark</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Validation benchmark of ReviewCopilot, AI screening for systematic reviews: current models re-screen four published reviews and are scored against human decisions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a single reading column (report) with full-width chart/table blocks; sections follow the screening pipeline. */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --ink: #17202b;
+  --ink-2: #5b6573;
+  --rule: #dfe3e9;
+  --grid: #e8ebef;
+  --axis: #bcc3cc;
+  --accent: #1d5fa8;
+  --accent-soft: #e5eef9;
+  --good: #116a2b;
+  --good-soft: #e3f3e7;
+  --warn: #8a5a00;
+  --warn-soft: #fbf1db;
+  --s-orig: #8b929c;
+  --s-orig2: #b9bec5;
+  --s-none: #257de0;
+  --s-low: #f47230;
+  --s-medium: #00b894;
+  --font-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1318; --surface: #171c23; --ink: #e8ecf1; --ink-2: #9aa4b1; --rule: #2a323d; --grid: #252c36; --axis: #48525e;
+    --accent: #79aef0; --accent-soft: #1a2a40; --good: #5ccf7e; --good-soft: #15301f; --warn: #e5b450; --warn-soft: #33290f;
+    --s-orig: #8d949e; --s-orig2: #5d646d; --s-none: #338ced; --s-low: #e76624; --s-medium: #00a888;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1318; --surface: #171c23; --ink: #e8ecf1; --ink-2: #9aa4b1; --rule: #2a323d; --grid: #252c36; --axis: #48525e;
+  --accent: #79aef0; --accent-soft: #1a2a40; --good: #5ccf7e; --good-soft: #15301f; --warn: #e5b450; --warn-soft: #33290f;
+  --s-orig: #8d949e; --s-orig2: #5d646d; --s-none: #338ced; --s-low: #e76624; --s-medium: #00a888;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+.wrap { max-width: 1040px; margin: 0 auto; display: grid; gap: 40px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: clamp(30px, 4.2vw, 42px); font-weight: 600; letter-spacing: -0.01em; }
+h2 { font-size: 24px; font-weight: 600; }
+h3 { font-size: 17px; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.lede { color: var(--ink-2); font-size: 16px; }
+header { display: grid; gap: 12px; }
+section { display: grid; gap: 16px; min-width: 0; }
+.section-head { display: grid; gap: 6px; border-top: 2px solid var(--ink); padding-top: 14px; }
+.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 20px; display: grid; gap: 14px; min-width: 0; }
+.findings { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.finding { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 18px; display: grid; gap: 6px; align-content: start; }
+.finding .k { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+.finding .v { font-family: var(--font-display); font-size: 22px; font-weight: 600; }
+.finding p { font-size: 14px; color: var(--ink-2); }
+.pill { display: inline-block; font-family: var(--font-mono); font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; font-size: 12.5px; color: var(--ink-2); background: var(--bg); line-height: 1.3; }
+th.num { min-width: 88px; white-space: normal; font-family: var(--font-body); font-size: 12.5px; }
+#tblDatasets td:first-child, #tblFtDatasets td:last-child { min-width: 240px; }
+#tblRuns td:first-child, #tblRuns td:nth-child(2) { min-width: 160px; }
+tbody tr:last-child td { border-bottom: none; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--font-mono); font-size: 13.5px; white-space: nowrap; }
+th.num { text-align: right; }
+td .sub { display: block; color: var(--ink-2); font-size: 12px; }
+tr.group td { background: var(--bg); font-weight: 600; font-size: 13px; }
+.best { color: var(--good); font-weight: 600; }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 7px; vertical-align: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; }
+.chart { position: relative; min-width: 0; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { fill: var(--ink-2); font-family: var(--font-body); font-size: 12px; }
+.chart .grid { stroke: var(--grid); stroke-width: 1; }
+.chart .base { stroke: var(--axis); stroke-width: 1; }
+.chart .bar { transition: opacity .15s; }
+.chart .hit { fill: transparent; cursor: default; }
+.chart.hovering .bar { opacity: .35; }
+.chart.hovering .bar.on { opacity: 1; }
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 12.5px; line-height: 1.4; padding: 7px 10px; border-radius: 6px; white-space: nowrap; transform: translate(-50%, -100%); margin-top: -8px; z-index: 2; }
+.tip b { font-weight: 600; }
+.defs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.def { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 16px; display: grid; gap: 6px; align-content: start; }
+.def .formula { font-family: var(--font-mono); font-size: 12.5px; color: var(--accent); }
+.def p { font-size: 14px; color: var(--ink-2); }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 12px 14px; font-size: 14px; }
+.note b { color: var(--warn); }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 6px; max-width: 72ch; }
+footer { color: var(--ink-2); font-size: 13px; border-top: 1px solid var(--rule); padding-top: 14px; }
+code { font-family: var(--font-mono); font-size: 0.92em; }
+@media (prefers-reduced-motion: reduce) { .chart .bar { transition: none; } }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+a.card-link { display: grid; gap: 10px; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 22px; color: inherit; text-decoration: none; transition: border-color .15s, transform .15s; }
+a.card-link:hover { border-color: var(--accent); transform: translateY(-1px); }
+a.card-link h3 { font-size: 22px; } a.card-link .go { color: var(--accent); font-weight: 600; font-size: 14px; }
+a.card-link ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; color: var(--ink-2); }
+nav.top { display: flex; gap: 16px; flex-wrap: wrap; font-size: 14px; } nav.top a { color: var(--accent); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+@media (prefers-reduced-motion: reduce) { a.card-link { transition: none; } }
+</style>
+<div class="wrap">
+<header>
+  <nav class="top"><a href="https://github.com/jamesjiadazhan/ReviewCopilot">ReviewCopilot app</a><a href="https://github.com/jamesjiadazhan/ReviewCopilot_Benchmark">Benchmark source</a></nav>
+  <div class="eyebrow">ReviewCopilot · validation benchmark · December 2026</div>
+  <h1>ReviewCopilot Benchmark</h1>
+  <p class="lede"><a href="https://github.com/jamesjiadazhan/ReviewCopilot" style="color:var(--accent)">ReviewCopilot</a> is an open-source, local app for AI-assisted title/abstract and full-text screening in systematic reviews. This benchmark re-screens four published reviews with current AI models, using each review's original eligibility criteria, and scores every decision against the human reviewers.</p>
+</header>
+
+<section aria-labelledby="h-scope">
+  <div class="tiles">
+    <div class="finding"><div class="k">Published reviews</div><div class="v">4</div></div>
+    <div class="finding"><div class="k">Titles / abstracts</div><div class="v">6,053</div></div>
+    <div class="finding"><div class="k">Full-text PDFs</div><div class="v">129</div></div>
+    <div class="finding"><div class="k">Finally included studies</div><div class="v">123</div></div>
+  </div>
+</section>
+
+<section aria-labelledby="h-reports">
+  <div class="section-head"><h2 id="h-reports">Reports</h2></div>
+  <div class="cards">
+    <a class="card-link" href="luna_effort_benchmark.html">
+      <div class="eyebrow">Report 1</div>
+      <h3>Luna reasoning effort</h3>
+      <p>GPT-6 Luna at reasoning effort none, low and medium, compared with the original GPT-4-era runs.</p>
+      <ul><li>Title/abstract: effort <b>none</b> at temperature 0 kept 117 of 123 included studies for $0.88 across all four reviews.</li>
+      <li>Full text: effort <b>medium</b> kept 31 of 41 included studies, with higher specificity than the original runs.</li></ul>
+      <span class="go">Open report →</span>
+    </a>
+    <a class="card-link" href="ai_reviewers_benchmark.html">
+      <div class="eyebrow">Report 2</div>
+      <h3>AI reviewer strategies</h3>
+      <p>One AI reviewer vs two: a second Luna run or Claude Haiku 5.5, with conflicts included or decided by a GPT-6.1 Terra arbiter.</p>
+      <ul><li>A <b>different</b> second model raised recall most: 119 of 123 at title/abstract, 36 of 41 at full text.</li>
+      <li>An <b>arbiter</b> made screening more precise, not more sensitive.</li></ul>
+      <span class="go">Open report →</span>
+    </a>
+  </div>
+</section>
+
+<section aria-labelledby="h-data">
+  <div class="section-head"><h2 id="h-data">The four reviews</h2></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Review</th><th>Stages</th><th class="num">Records</th><th class="num">Finally included</th></tr></thead>
+    <tbody>
+      <tr><td>Juice <span class="sub">100% orange juice and oxidative stress / inflammation (PROSPERO CRD42021235438)</span></td><td>Title/abstract + full text (85 PDFs)</td><td class="num">1,183</td><td class="num">22</td></tr>
+      <tr><td>Fiber <span class="sub">fiber in enteral nutrition for critically ill adults</span></td><td>Title/abstract + full text (44 PDFs)</td><td class="num">482</td><td class="num">19</td></tr>
+      <tr><td>Meijboom_2022 <span class="sub">switching from TNFα originators to biosimilars</span></td><td>Title/abstract</td><td class="num">882</td><td class="num">37</td></tr>
+      <tr><td>prediabetes <span class="sub">non-surgical interventions for prediabetes</span></td><td>Title/abstract</td><td class="num">3,506</td><td class="num">45</td></tr>
+    </tbody></table></div>
+</section>
+
+<section aria-labelledby="h-rec">
+  <div class="section-head"><h2 id="h-rec">What we recommend</h2></div>
+  <ul class="plain">
+    <li><b>Title/abstract:</b> GPT-6 Luna, effort <code>none</code>, temperature 0. If missing a study is costly, add a <b>different</b> model as a second reviewer and include the conflicts.</li>
+    <li><b>Full text:</b> GPT-6 Luna, effort <code>medium</code>. Two Luna runs with an arbiter trim false positives at the same recall.</li>
+    <li><b>Always</b> check sensitivity on a pilot labelled by humans before a full run. AI screening is a second reviewer, not a replacement.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="h-repro">
+  <div class="section-head"><h2 id="h-repro">Reproduce it</h2></div>
+  <p>The scripts, criteria and score files are in the <a href="https://github.com/jamesjiadazhan/ReviewCopilot_Benchmark" style="color:var(--accent)">benchmark repository</a>, and the Juice dataset ships with the app. Each run's model, reasoning effort and the temperature actually sent are recorded with its results.</p>
+</section>
+
+<footer>Runs 16–18 December 2026. Scores: <a href="effort_comparison.json">effort_comparison.json</a> · <a href="reviewer_comparison.json">reviewer_comparison.json</a> · <a href="dual_agreement.json">dual_agreement.json</a> · <a href="arbiter_stats.json">arbiter_stats.json</a>.</footer>
+</div>

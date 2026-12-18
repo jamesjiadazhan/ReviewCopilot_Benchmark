@@ -1,0 +1,80 @@
+{
+ "juice_ta": {
+  "n": 1183,
+  "conflicts": 5,
+  "agreement": 0.9957734573119188,
+  "arbiter_included": 5,
+  "arbiter_excluded": 0,
+  "luna1_includes": 77,
+  "luna2_includes": 72,
+  "cost_luna1": 0.166012,
+  "cost_luna2": 0.166077,
+  "cost_arbiter": 0.013629,
+  "cost_total": 0.34571799999999997
+ },
+ "fiber_ta": {
+  "n": 482,
+  "conflicts": 39,
+  "agreement": 0.9190871369294605,
+  "arbiter_included": 22,
+  "arbiter_excluded": 17,
+  "luna1_includes": 102,
+  "luna2_includes": 105,
+  "cost_luna1": 0.064745,
+  "cost_luna2": 0.064908,
+  "cost_arbiter": 0.086474,
+  "cost_total": 0.21612699999999999
+ },
+ "meijboom_ta": {
+  "n": 882,
+  "conflicts": 21,
+  "agreement": 0.9761904761904762,
+  "arbiter_included": 6,
+  "arbiter_excluded": 15,
+  "luna1_includes": 191,
+  "luna2_includes": 194,
+  "cost_luna1": 0.120831,
+  "cost_luna2": 0.121142,
+  "cost_arbiter": 0.04967,
+  "cost_total": 0.291643
+ },
+ "prediabetes_ta": {
+  "n": 3506,
+  "conflicts": 77,
+  "agreement": 0.9780376497432972,
+  "arbiter_included": 60,
+  "arbiter_excluded": 17,
+  "luna1_includes": 382,
+  "luna2_includes": 379,
+  "cost_luna1": 0.530268,
+  "cost_luna2": 0.527909,
+  "cost_arbiter": 0.163148,
+  "cost_total": 1.221325
+ },
+ "juice_ft": {
+  "n": 85,
+  "conflicts": 7,
+  "agreement": 0.9176470588235294,
+  "arbiter_included": 1,
+  "arbiter_excluded": 6,
+  "luna1_includes": 29,
+  "luna2_includes": 30,
+  "cost_luna1": 0.094687,
+  "cost_luna2": 0.093345,
+  "cost_arbiter": 0.061731,
+  "cost_total": 0.24976299999999999
+ },
+ "fiber_ft": {
+  "n": 44,
+  "conflicts": 1,
+  "agreement": 0.9772727272727273,
+  "arbiter_included": 0,
+  "arbiter_excluded": 1,
+  "luna1_includes": 17,
+  "luna2_includes": 18,
+  "cost_luna1": 0.045043,
+  "cost_luna2": 0.044089,
+  "cost_arbiter": 0.010336,
+  "cost_total": 0.099468
+ }
+}

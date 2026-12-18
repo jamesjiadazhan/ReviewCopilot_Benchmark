@@ -1,0 +1,13 @@
+{
+ "framework": "PICOS",
+ "criteria": {
+  "Population": "Any population.",
+  "Intervention": "The exposure in this study is transitioning from TNFa inhibitor originator to biosimilar. Etanercept, Infliximab and Adalimumab are included as TNFa inhibitors, as for these TNFa inhibitors biosimilars are available. Reverse of the target intervention is allowed.",
+  "Comparison": "Any comparator group.",
+  "Outcome": "Any outcome.",
+  "Study_type": "All original research. Exclude secondary studies (e.g., editorials, letters, guidelines, conference proceedings, perspectives, congress, meetings, comments, reviews, case reports, case studies, meta-analyses)."
+ },
+ "additional_criteria": "",
+ "inclusive": true,
+ "missing_threshold": 2
+}

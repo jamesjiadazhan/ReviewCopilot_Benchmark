@@ -1,0 +1,13 @@
+{
+ "framework": "PICOS",
+ "criteria": {
+  "Population": "Adults with prediabetes and adults who may have prediabetes by having obesity. Only exclude participants with gestational diabetes, type 1 diabetes, children, people with other chronic diseases (e.g., women with polycystic ovary syndrome (PCOS), men with HIV, adults with cancer, adults with cardiovascular disease (CVD)).",
+  "Intervention": "Any non-surgical intervention (drug, lifestyle, or alternative medicine).",
+  "Comparison": "Another intervention or a non-exposed control group.",
+  "Outcome": "Any of the following outcomes: Proportion of participants returning to normal blood glucose levels at the end of the active intervention period, Proportion of participants returning to normal blood glucose levels at the end of the washout/follow-up period, Fasting blood glucose [FBG], 2-hour post load glucose [PPG] (glucose tolerance), and hemoglobin A1c [A1c] measured before and after the intervention.",
+  "Study_type": "Randomized controlled trials."
+ },
+ "additional_criteria": "",
+ "inclusive": true,
+ "missing_threshold": 2
+}

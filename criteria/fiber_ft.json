@@ -1,0 +1,13 @@
+{
+ "framework": "PICOS",
+ "criteria": {
+  "Population": "Include adult hospitalized critical care patients with any diagnosis (disease or condition) who are being fed by enteral nutrition. Exclude studies on the following populations: patients who are not hospitalized critical care, pregnant or lactating women, Cancer patients, Inflammatory Bowel Disease (specify IBD, ulcerative colitis, Crohn's disease, or colostomy patients), Renal or kidney disease/failure patients.",
+  "Intervention": "Include enteral nutrition formulations with any dietary fiber, including prebiotics, probiotics, synbiotics, fiber (soluble and insoluble, including beta-glucan), and multi-fiber formulated formulas. Exclude enteral nutrition with no fiber, prebiotics, probiotics, or synbiotic. Exclude prebiotics, probiotics, synbiotic, or fiber alone.",
+  "Comparison": "Include comparisons across different dietary fibers, dietary fibers to other foods/beverages, and non-fiber placebo. Exclude studies with no comparator and fiber-based placebo (e.g., inulin).",
+  "Outcome": "The primary outcome of interest is safety as indicated by the measure of adverse events (as defined by the original study) occurring during critical care hospitalization after initiation of enteral nutrition",
+  "Study_type": "Randomized controlled trials, Non-randomized controlled trials including quasi-experimental and controlled before-and-after studies, Uncontrolled trials, Mendelian randomization studies, cohort studies, Case-controlled studies, Nested case-controlled studies, Case reports/case studies, Cross-sectional studies, Meta-analyses, Systematic reviews"
+ },
+ "additional_criteria": "",
+ "inclusive": true,
+ "missing_threshold": 2
+}
