@@ -56,3 +56,9 @@ python3 evaluate_examples.py --results none=results/none             # score
 ```
 
 The same strategies are built into the app: **Model → Second AI reviewer**, or `--second-model`, `--conflict` and `--arbiter-model` on the command line.
+
+## Citation
+
+If you use ReviewCopilot or these results, please cite:
+
+> Zhan J, Suvada K, Xu M, Tian W, Cara KC, Wallace TC, Ali MK. Accelerating the pace and accuracy of systematic reviews using AI: a validation study. *Systematic Reviews*. 2025;15:24. [doi:10.1186/s13643-025-02997-8](https://doi.org/10.1186/s13643-025-02997-8)
