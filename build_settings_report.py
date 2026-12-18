@@ -104,7 +104,7 @@ page = f"""<title>Screening Settings Benchmark</title>
 {style}
 <div class="wrap">
 <header>
-  <nav class="top"><a href="index.html">← Benchmark home</a><a href="luna_effort_benchmark.html">Luna reasoning effort</a><a href="ai_reviewers_benchmark.html">AI reviewer strategies</a><a href="https://github.com/jamesjiadazhan/ReviewCopilot">ReviewCopilot app</a></nav>
+  <nav class="top"><a href="index.html">← Benchmark home</a><a href="luna_effort_benchmark.html">Luna reasoning effort</a><a href="ai_reviewers_benchmark.html">AI reviewer strategies</a><a href="check_reviewer_benchmark.html">Checker reviewer</a><a href="https://github.com/jamesjiadazhan/ReviewCopilot">ReviewCopilot app</a></nav>
   <div class="eyebrow">ReviewCopilot · validation benchmark · December 2026</div>
   <h1>Screening Settings Benchmark</h1>
   <p class="lede">Two throughput settings, tested with GPT-6 Luna on the four published reviews: how many title/abstract <b>articles go into one API call</b> (1 or 2), and how many <b>API calls run in parallel</b> (6 or 50). Title/abstract runs used effort <code>none</code> at temperature 0; full text used effort <code>medium</code>.</p>

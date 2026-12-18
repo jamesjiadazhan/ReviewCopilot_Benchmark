@@ -19,11 +19,13 @@ This is the validation benchmark for [ReviewCopilot](https://github.com/jamesjia
 | [`luna_effort_benchmark.html`](https://jamesjiadazhan.github.io/ReviewCopilot_Benchmark/luna_effort_benchmark.html) | Which reasoning effort should GPT-6 Luna use at each stage? |
 | [`ai_reviewers_benchmark.html`](https://jamesjiadazhan.github.io/ReviewCopilot_Benchmark/ai_reviewers_benchmark.html) | Does a second AI reviewer, or an arbiter model, improve screening? |
 | [`settings_benchmark.html`](https://jamesjiadazhan.github.io/ReviewCopilot_Benchmark/settings_benchmark.html) | How many articles per API call, and how many parallel calls? |
+| [`check_reviewer_benchmark.html`](https://jamesjiadazhan.github.io/ReviewCopilot_Benchmark/check_reviewer_benchmark.html) | Does a second reviewer help if it sees only reviewer 1's extraction, decision and reason? |
 
 **Headlines**
 - **Title/abstract:** GPT-6 Luna at effort `none` and temperature 0 kept 117 of 123 finally included studies, for $0.88 across all four reviews.
 - **Second reviewer:** adding Claude Haiku 5.5 as a second reviewer, and including the records the two disagreed on, raised this to 119 of 123. Humans had to read about 30% more records.
 - **Arbiter:** two Luna runs with GPT-6.1 Terra deciding the conflicts left recall unchanged and trimmed false positives.
+- **Checker reviewer:** a second Luna that sees only reviewer 1's extracted elements, decision and reason (not the article) left recall unchanged at effort none and medium, and lost studies when its decision was final.
 - **Settings:** two articles per API call kept as many included studies as one, for 28% less. 50 parallel calls ran about 3.6× faster than 6, with no errors.
 
 ## Files
@@ -38,6 +40,8 @@ This is the validation benchmark for [ReviewCopilot](https://github.com/jamesjia
 | `criteria/` | Each review's original PICOS criteria, pre-AI keywords and temperature, taken unchanged from the published scripts |
 | `run_examples.sh` | Screens the datasets with any model through the ReviewCopilot CLI |
 | `evaluate_examples.py` | Scores runs against the human decisions, following the original `human_decision_alignment.py` |
+| `check_comparison.json`, `check_stats_none.json`, `check_stats_medium.json` | Scores and checker statistics for the checker-reviewer runs |
+| `check_reviewer.py`, `build_check_report.py` | Run the checker on reviewer 1's saved results, and rebuild its report |
 | `dual_reviewer.py`, `arbiter.py` | Combine two reviewers (include on conflict), or send the conflicts to an arbiter |
 | `build_reviewers_report.py`, `build_settings_report.py` | Rebuild the reports from the score files and runs |
 

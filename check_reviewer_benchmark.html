@@ -1,0 +1,157 @@
+<title>Checker Reviewer Benchmark</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A second AI reviewer that checks the first reviewer's extraction and decision, without the article.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a single reading column (report) with full-width chart/table blocks; sections follow the screening pipeline. */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --ink: #17202b;
+  --ink-2: #5b6573;
+  --rule: #dfe3e9;
+  --grid: #e8ebef;
+  --axis: #bcc3cc;
+  --accent: #1d5fa8;
+  --accent-soft: #e5eef9;
+  --good: #116a2b;
+  --good-soft: #e3f3e7;
+  --warn: #8a5a00;
+  --warn-soft: #fbf1db;
+  --s-orig: #8b929c;
+  --s-orig2: #b9bec5;
+  --s-none: #257de0;
+  --s-low: #f47230;
+  --s-medium: #00b894;
+  --font-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1318; --surface: #171c23; --ink: #e8ecf1; --ink-2: #9aa4b1; --rule: #2a323d; --grid: #252c36; --axis: #48525e;
+    --accent: #79aef0; --accent-soft: #1a2a40; --good: #5ccf7e; --good-soft: #15301f; --warn: #e5b450; --warn-soft: #33290f;
+    --s-orig: #8d949e; --s-orig2: #5d646d; --s-none: #338ced; --s-low: #e76624; --s-medium: #00a888;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1318; --surface: #171c23; --ink: #e8ecf1; --ink-2: #9aa4b1; --rule: #2a323d; --grid: #252c36; --axis: #48525e;
+  --accent: #79aef0; --accent-soft: #1a2a40; --good: #5ccf7e; --good-soft: #15301f; --warn: #e5b450; --warn-soft: #33290f;
+  --s-orig: #8d949e; --s-orig2: #5d646d; --s-none: #338ced; --s-low: #e76624; --s-medium: #00a888;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+.wrap { max-width: 1040px; margin: 0 auto; display: grid; gap: 40px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: clamp(30px, 4.2vw, 42px); font-weight: 600; letter-spacing: -0.01em; }
+h2 { font-size: 24px; font-weight: 600; }
+h3 { font-size: 17px; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.lede { color: var(--ink-2); font-size: 16px; }
+header { display: grid; gap: 12px; }
+section { display: grid; gap: 16px; min-width: 0; }
+.section-head { display: grid; gap: 6px; border-top: 2px solid var(--ink); padding-top: 14px; }
+.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 20px; display: grid; gap: 14px; min-width: 0; }
+.findings { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.finding { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 18px; display: grid; gap: 6px; align-content: start; }
+.finding .k { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+.finding .v { font-family: var(--font-display); font-size: 22px; font-weight: 600; }
+.finding p { font-size: 14px; color: var(--ink-2); }
+.pill { display: inline-block; font-family: var(--font-mono); font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; font-size: 12.5px; color: var(--ink-2); background: var(--bg); line-height: 1.3; }
+th.num { min-width: 88px; white-space: normal; font-family: var(--font-body); font-size: 12.5px; }
+#tblDatasets td:first-child, #tblFtDatasets td:last-child { min-width: 240px; }
+#tblRuns td:first-child, #tblRuns td:nth-child(2) { min-width: 160px; }
+tbody tr:last-child td { border-bottom: none; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--font-mono); font-size: 13.5px; white-space: nowrap; }
+th.num { text-align: right; }
+td .sub { display: block; color: var(--ink-2); font-size: 12px; }
+tr.group td { background: var(--bg); font-weight: 600; font-size: 13px; }
+.best { color: var(--good); font-weight: 600; }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 7px; vertical-align: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; }
+.chart { position: relative; min-width: 0; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { fill: var(--ink-2); font-family: var(--font-body); font-size: 12px; }
+.chart .grid { stroke: var(--grid); stroke-width: 1; }
+.chart .base { stroke: var(--axis); stroke-width: 1; }
+.chart .bar { transition: opacity .15s; }
+.chart .hit { fill: transparent; cursor: default; }
+.chart.hovering .bar { opacity: .35; }
+.chart.hovering .bar.on { opacity: 1; }
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 12.5px; line-height: 1.4; padding: 7px 10px; border-radius: 6px; white-space: nowrap; transform: translate(-50%, -100%); margin-top: -8px; z-index: 2; }
+.tip b { font-weight: 600; }
+.defs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.def { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 16px; display: grid; gap: 6px; align-content: start; }
+.def .formula { font-family: var(--font-mono); font-size: 12.5px; color: var(--accent); }
+.def p { font-size: 14px; color: var(--ink-2); }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 12px 14px; font-size: 14px; }
+.note b { color: var(--warn); }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 6px; max-width: 72ch; }
+footer { color: var(--ink-2); font-size: 13px; border-top: 1px solid var(--rule); padding-top: 14px; }
+code { font-family: var(--font-mono); font-size: 0.92em; }
+@media (prefers-reduced-motion: reduce) { .chart .bar { transition: none; } }
+
+nav.top { display: flex; gap: 16px; flex-wrap: wrap; font-size: 14px; } nav.top a { color: var(--accent); }
+tr.total td { font-weight: 600; background: var(--bg); }
+.verdict { border-left: 4px solid var(--accent); }
+</style>
+<div class="wrap">
+<header>
+  <nav class="top"><a href="index.html">← Benchmark home</a><a href="ai_reviewers_benchmark.html">AI reviewer strategies</a><a href="settings_benchmark.html">Screening settings</a><a href="https://github.com/jamesjiadazhan/ReviewCopilot">ReviewCopilot app</a></nav>
+  <div class="eyebrow">ReviewCopilot · validation benchmark · December 2026</div>
+  <h1>Checker Reviewer Benchmark</h1>
+  <p class="lede">Can a second AI reviewer improve screening <b>without reading the article</b>? Reviewer 2 here sees only the review's eligibility criteria and reviewer 1's extracted framework elements (PICOS), decision and reason, and makes its own decision. Reviewer 1 is GPT-6 Luna (title/abstract at effort <code>none</code>, full text at <code>medium</code>); the checker is GPT-6 Luna at effort <code>none</code> or <code>medium</code>.</p>
+</header>
+
+<section aria-labelledby="h-find">
+  <div class="section-head"><h2 id="h-find">Key findings</h2></div>
+  <div class="findings">
+    <div class="finding verdict"><div class="k">Title/abstract</div><div class="v">No gain: 117 of 123</div><p>Including the records the checker disagreed on kept 117 (checker effort none) and 117 (medium) of the 123 finally included studies, the same as reviewer 1 alone (117). Humans would read +18% and +30% more records for nothing. Claude Haiku reading the abstracts itself kept 119 (+32% more records).</p></div>
+    <div class="finding verdict"><div class="k">Full text</div><div class="v">No gain: 31 of 41</div><p>The checker only ever argued for exclusion at full text (effort none: 11 records; medium: 6), so it cannot recover studies reviewer 1 missed; reviewer 1 alone also kept 31. A checker can only judge what reviewer 1 wrote down: if reviewer 1 misread the article, the checker inherits the error. Haiku reading the PDFs kept 36.</p></div>
+    <div class="finding"><div class="k">None vs medium effort</div><div class="v">Medium is less wrong</div><p>Medium disagreed more often and leaned towards inclusion at title/abstract, but recovered no included study. When the checker's decision replaces reviewer 1's, it loses studies: 112 (none) and 115 (medium) of 123 at title/abstract, 24 and 28 of 41 at full text. Do not use a checker as the final decision-maker.</p></div>
+    <div class="finding"><div class="k">Cost</div><div class="v">Cheap, especially for full text</div><p>The checker never receives the article: at title/abstract it cost 58% (none) and 82% (medium) of reviewer 1; at full text 15% and 20%.</p></div>
+  </div>
+</section>
+
+<section aria-labelledby="h-ta">
+  <div class="section-head"><h2 id="h-ta">Title/abstract</h2><p class="lede">“+ check” includes a record when either reviewer includes it (the app's default conflict rule). “Checker decides” uses the checker's decision alone, for comparison. Cells show finally included studies kept, with sensitivity and specificity against the human title/abstract decisions.</p></div>
+  <div class="table-wrap"><table><thead><tr><th>Review</th><th class="num">Reviewer 1 alone</th><th class="num">+ check · none</th><th class="num">+ check · medium</th><th class="num">checker decides · none</th><th class="num">checker decides · medium</th><th class="num">+ Haiku reads abstract</th></tr></thead><tbody><tr><td>Juice</td><td class="num">22/22<span class='sub'>sens 0.706 · spec 0.985</span></td><td class="num">22/22<span class='sub'>sens 0.741 · spec 0.982</span></td><td class="num">22/22<span class='sub'>sens 0.812 · spec 0.974</span></td><td class="num">22/22<span class='sub'>sens 0.706 · spec 0.982</span></td><td class="num">22/22<span class='sub'>sens 0.788 · spec 0.976</span></td><td class="num">22/22<span class='sub'>sens 0.741 · spec 0.970</span></td></tr><tr><td>Fiber</td><td class="num">16/19<span class='sub'>sens 0.566 · spec 0.832</span></td><td class="num">16/19<span class='sub'>sens 0.642 · spec 0.800</span></td><td class="num">16/19<span class='sub'>sens 0.623 · spec 0.762</span></td><td class="num">13/19<span class='sub'>sens 0.509 · spec 0.844</span></td><td class="num">14/19<span class='sub'>sens 0.547 · spec 0.790</span></td><td class="num">17/19<span class='sub'>sens 0.679 · spec 0.790</span></td></tr><tr><td>Meijboom_2022</td><td class="num">35/37<span class='sub'>sens 0.946 · spec 0.815</span></td><td class="num">35/37<span class='sub'>sens 0.946 · spec 0.806</span></td><td class="num">35/37<span class='sub'>sens 0.946 · spec 0.786</span></td><td class="num">35/37<span class='sub'>sens 0.946 · spec 0.808</span></td><td class="num">35/37<span class='sub'>sens 0.946 · spec 0.794</span></td><td class="num">36/37<span class='sub'>sens 0.973 · spec 0.772</span></td></tr><tr><td>prediabetes</td><td class="num">44/45<span class='sub'>sens 0.978 · spec 0.902</span></td><td class="num">44/45<span class='sub'>sens 0.978 · spec 0.871</span></td><td class="num">44/45<span class='sub'>sens 0.978 · spec 0.861</span></td><td class="num">42/45<span class='sub'>sens 0.933 · spec 0.876</span></td><td class="num">44/45<span class='sub'>sens 0.978 · spec 0.868</span></td><td class="num">44/45<span class='sub'>sens 0.978 · spec 0.857</span></td></tr><tr class="total"><td><b>All four reviews</b></td><td class="num"><b>117/123</b></td><td class="num"><b>117/123</b></td><td class="num"><b>117/123</b></td><td class="num"><b>112/123</b></td><td class="num"><b>115/123</b></td><td class="num"><b>119/123</b></td></tr></tbody></table></div>
+  <h3>Records humans read, and total cost</h3>
+  <div class="table-wrap"><table><thead><tr><th>Review</th><th class="num">Reviewer 1 alone</th><th class="num">+ check · none</th><th class="num">+ check · medium</th><th class="num">checker decides · none</th><th class="num">checker decides · medium</th><th class="num">+ Haiku reads abstract</th></tr></thead><tbody><tr><td>Juice</td><td class="num">77<span class='sub'>$0.166</span></td><td class="num">83<span class='sub'>$0.268</span></td><td class="num">97<span class='sub'>$0.298</span></td><td class="num">80<span class='sub'>$0.268</span></td><td class="num">93<span class='sub'>$0.298</span></td><td class="num">96<span class='sub'>$0.513</span></td></tr><tr><td>Fiber</td><td class="num">102<span class='sub'>$0.065</span></td><td class="num">120<span class='sub'>$0.107</span></td><td class="num">135<span class='sub'>$0.130</span></td><td class="num">94<span class='sub'>$0.107</span></td><td class="num">119<span class='sub'>$0.130</span></td><td class="num">126<span class='sub'>$0.201</span></td></tr><tr><td>Meijboom_2022</td><td class="num">191<span class='sub'>$0.121</span></td><td class="num">199<span class='sub'>$0.190</span></td><td class="num">216<span class='sub'>$0.211</span></td><td class="num">197<span class='sub'>$0.190</span></td><td class="num">209<span class='sub'>$0.211</span></td><td class="num">229<span class='sub'>$0.355</span></td></tr><tr><td>prediabetes</td><td class="num">382<span class='sub'>$0.530</span></td><td class="num">489<span class='sub'>$0.830</span></td><td class="num">526<span class='sub'>$0.969</span></td><td class="num">471<span class='sub'>$0.830</span></td><td class="num">501<span class='sub'>$0.969</span></td><td class="num">538<span class='sub'>$1.795</span></td></tr><tr class="total"><td><b>All four reviews</b></td><td class="num"><b>752</b><span class='sub'>$0.88</span></td><td class="num"><b>891</b><span class='sub'>$1.40</span></td><td class="num"><b>974</b><span class='sub'>$1.61</span></td><td class="num"><b>842</b><span class='sub'>$1.40</span></td><td class="num"><b>922</b><span class='sub'>$1.61</span></td><td class="num"><b>989</b><span class='sub'>$2.86</span></td></tr></tbody></table></div>
+</section>
+
+<section aria-labelledby="h-ft">
+  <div class="section-head"><h2 id="h-ft">Full text</h2><p class="lede">Recall and specificity against the human final decisions.</p></div>
+  <div class="table-wrap"><table><thead><tr><th>Dataset</th><th class="num">Strategy</th><th class="num">Recall</th><th class="num">Specificity</th><th class="num">TP/FN/FP/TN</th><th class="num">Cost</th></tr></thead><tbody><tr><td>Juice (85 PDFs)</td><td class="num">Reviewer 1 alone</td><td class="num">0.909</td><td class="num">0.855</td><td class="num">20/2/9/53</td><td class="num">$0.095</td></tr><tr><td></td><td class="num">+ check · none</td><td class="num">0.909</td><td class="num">0.855</td><td class="num">20/2/9/53</td><td class="num">$0.109</td></tr><tr><td></td><td class="num">+ check · medium</td><td class="num">0.909</td><td class="num">0.855</td><td class="num">20/2/9/53</td><td class="num">$0.113</td></tr><tr><td></td><td class="num">checker decides · none</td><td class="num">0.682</td><td class="num">0.887</td><td class="num">15/7/7/55</td><td class="num">$0.109</td></tr><tr><td></td><td class="num">checker decides · medium</td><td class="num">0.773</td><td class="num">0.887</td><td class="num">17/5/7/55</td><td class="num">$0.113</td></tr><tr><td></td><td class="num">+ Haiku reads PDF</td><td class="num">1.000</td><td class="num">0.581</td><td class="num">22/0/26/36</td><td class="num">$0.253</td></tr><tr><td>Fiber (44 PDFs)</td><td class="num">Reviewer 1 alone</td><td class="num">0.579</td><td class="num">0.760</td><td class="num">11/8/6/19</td><td class="num">$0.045</td></tr><tr><td></td><td class="num">+ check · none</td><td class="num">0.579</td><td class="num">0.760</td><td class="num">11/8/6/19</td><td class="num">$0.052</td></tr><tr><td></td><td class="num">+ check · medium</td><td class="num">0.579</td><td class="num">0.760</td><td class="num">11/8/6/19</td><td class="num">$0.054</td></tr><tr><td></td><td class="num">checker decides · none</td><td class="num">0.474</td><td class="num">0.840</td><td class="num">9/10/4/21</td><td class="num">$0.052</td></tr><tr><td></td><td class="num">checker decides · medium</td><td class="num">0.579</td><td class="num">0.800</td><td class="num">11/8/5/20</td><td class="num">$0.054</td></tr><tr><td></td><td class="num">+ Haiku reads PDF</td><td class="num">0.737</td><td class="num">0.680</td><td class="num">14/5/8/17</td><td class="num">$0.122</td></tr></tbody></table></div>
+</section>
+
+<section aria-labelledby="h-agr">
+  <div class="section-head"><h2 id="h-agr">What the checker did</h2><p class="lede">Records the checker saw (reviewer 1's AI-screened records), how often it disagreed, and in which direction.</p></div>
+  <div class="table-wrap"><table><thead><tr><th>Dataset</th><th class="num">Checker effort</th><th class="num">Checked</th><th class="num">Disagreed</th><th class="num">Checker include, R1 exclude</th><th class="num">Checker exclude, R1 include</th><th class="num">Checker cost</th></tr></thead><tbody><tr><td>Juice · title/abstract</td><td class="num">none</td><td class="num">1,038</td><td class="num">9</td><td class="num">6</td><td class="num">3</td><td class="num">$0.102<span class='sub'>reviewer 1 $0.166</span></td></tr><tr><td>Fiber · title/abstract</td><td class="num">none</td><td class="num">410</td><td class="num">44</td><td class="num">18</td><td class="num">26</td><td class="num">$0.042<span class='sub'>reviewer 1 $0.065</span></td></tr><tr><td>Meijboom_2022 · title/abstract</td><td class="num">none</td><td class="num">788</td><td class="num">10</td><td class="num">8</td><td class="num">2</td><td class="num">$0.070<span class='sub'>reviewer 1 $0.121</span></td></tr><tr><td>prediabetes · title/abstract</td><td class="num">none</td><td class="num">3,180</td><td class="num">125</td><td class="num">107</td><td class="num">18</td><td class="num">$0.300<span class='sub'>reviewer 1 $0.530</span></td></tr><tr><td>Juice · full text</td><td class="num">none</td><td class="num">85</td><td class="num">7</td><td class="num">0</td><td class="num">7</td><td class="num">$0.014<span class='sub'>reviewer 1 $0.095</span></td></tr><tr><td>Fiber · full text</td><td class="num">none</td><td class="num">44</td><td class="num">4</td><td class="num">0</td><td class="num">4</td><td class="num">$0.007<span class='sub'>reviewer 1 $0.045</span></td></tr><tr><td>Juice · title/abstract</td><td class="num">medium</td><td class="num">1,038</td><td class="num">24</td><td class="num">20</td><td class="num">4</td><td class="num">$0.132<span class='sub'>reviewer 1 $0.166</span></td></tr><tr><td>Fiber · title/abstract</td><td class="num">medium</td><td class="num">410</td><td class="num">49</td><td class="num">33</td><td class="num">16</td><td class="num">$0.065<span class='sub'>reviewer 1 $0.065</span></td></tr><tr><td>Meijboom_2022 · title/abstract</td><td class="num">medium</td><td class="num">788</td><td class="num">32</td><td class="num">25</td><td class="num">7</td><td class="num">$0.090<span class='sub'>reviewer 1 $0.121</span></td></tr><tr><td>prediabetes · title/abstract</td><td class="num">medium</td><td class="num">3,180</td><td class="num">169</td><td class="num">144</td><td class="num">25</td><td class="num">$0.439<span class='sub'>reviewer 1 $0.530</span></td></tr><tr><td>Juice · full text</td><td class="num">medium</td><td class="num">85</td><td class="num">5</td><td class="num">0</td><td class="num">5</td><td class="num">$0.018<span class='sub'>reviewer 1 $0.095</span></td></tr><tr><td>Fiber · full text</td><td class="num">medium</td><td class="num">44</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">$0.009<span class='sub'>reviewer 1 $0.045</span></td></tr></tbody></table></div>
+</section>
+
+<section aria-labelledby="h-rec">
+  <div class="section-head"><h2 id="h-rec">Using it in ReviewCopilot</h2></div>
+  <ul class="plain">
+    <li>Turn it on under <i>1 · Model → Second AI reviewer → What reviewer 2 sees → Reviewer 1's work only</i>, or with <code>--second-model … --second-mode check</code> on the command line.</li>
+    <li>The results CSV shows both reviewers' decisions, reviewer 2's reason and a Conflict column, so you can audit where the checker disagreed.</li>
+    <li><b>Recommendation:</b> for higher recall, use a second reviewer that reads the article itself (preferably a different model); see <a href="ai_reviewers_benchmark.html">AI reviewer strategies</a>. Check mode is a cheap audit of reviewer 1's reasoning: its disagreements point to records worth a human look, but in this benchmark it found no missed studies.</li>
+  </ul>
+</section>
+
+<footer>Run 18 December 2026 with GPT-6 Luna. Scores: <a href="check_comparison.json">check_comparison.json</a>, <a href="check_stats_none.json">check_stats_none.json</a>, <a href="check_stats_medium.json">check_stats_medium.json</a>.</footer>
+</div>
