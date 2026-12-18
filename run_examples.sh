@@ -10,7 +10,8 @@
 # Models that only allow their default temperature (GPT-6, GPT-5.6, current
 # Claude) ignore it; run_config.json records "temperature_sent". For a model that is not in the
 # catalog, set INPUT_PRICE / OUTPUT_PRICE (USD per 1M tokens), e.g. gpt-4.1-mini: 0.40 / 1.60.
-# Reasoning effort: EFFORT=none|low|medium|high|xhigh (default low). Results go to
+# Reasoning effort: EFFORT=none|low|medium|high|xhigh (default low). WORKERS = parallel calls
+# (default 6); BATCH = title/abstract articles per API call (default: the app's). Results go to
 # workspace/examples/results_<EFFORT>/ unless OUT is set.
 # Needs the provider's API key in its environment variable (e.g. OPENAI_API_KEY).
 # Costs real money: run `examples/run_examples.sh <provider> <model> --estimate` first.
@@ -59,7 +60,7 @@ for name in $SETS; do
   fi
   echo "Screening $name with $MODEL ..." >&2
   "$REPO/reviewcopilot.sh" screen --stage $stage $(data_args $name) --criteria criteria/$name.json "${kw[@]}" "${hum[@]}" "${extra[@]}" \
-    --provider "$PROVIDER" --model "$MODEL" --effort "$EFFORT" --workers 6 --max-cost 5 --name "$name" --out "$OUT" --quiet > "$OUT/$name.result.json" &
+    --provider "$PROVIDER" --model "$MODEL" --effort "$EFFORT" --workers "${WORKERS:-6}" ${BATCH:+--batch-size "$BATCH"} --max-cost 5 --name "$name" --out "$OUT" --quiet > "$OUT/$name.result.json" &
 done
 wait
 [ $ESTIMATE = 1 ] || python3 evaluate_examples.py --examples "$EX" --results "$EFFORT=$OUT"

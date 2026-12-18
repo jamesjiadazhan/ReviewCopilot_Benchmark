@@ -18,11 +18,13 @@ This is the validation benchmark for [ReviewCopilot](https://github.com/jamesjia
 | [`index.html`](https://jamesjiadazhan.github.io/ReviewCopilot_Benchmark/) | Overview and recommendations |
 | [`luna_effort_benchmark.html`](https://jamesjiadazhan.github.io/ReviewCopilot_Benchmark/luna_effort_benchmark.html) | Which reasoning effort should GPT-6 Luna use at each stage? |
 | [`ai_reviewers_benchmark.html`](https://jamesjiadazhan.github.io/ReviewCopilot_Benchmark/ai_reviewers_benchmark.html) | Does a second AI reviewer, or an arbiter model, improve screening? |
+| [`settings_benchmark.html`](https://jamesjiadazhan.github.io/ReviewCopilot_Benchmark/settings_benchmark.html) | How many articles per API call, and how many parallel calls? |
 
 **Headlines**
 - **Title/abstract:** GPT-6 Luna at effort `none` and temperature 0 kept 117 of 123 finally included studies, for $0.88 across all four reviews.
 - **Second reviewer:** adding Claude Haiku 5.5 as a second reviewer, and including the records the two disagreed on, raised this to 119 of 123. Humans had to read about 30% more records.
 - **Arbiter:** two Luna runs with GPT-6.1 Terra deciding the conflicts left recall unchanged and trimmed false positives.
+- **Settings:** two articles per API call kept as many included studies as one, for 28% less. 50 parallel calls ran about 3.6× faster than 6, with no errors.
 
 ## Files
 
@@ -32,11 +34,12 @@ This is the validation benchmark for [ReviewCopilot](https://github.com/jamesjia
 | `reviewer_comparison.json` | Scores for every reviewer strategy |
 | `dual_agreement.json` | Agreement between reviewer pairs: conflicts and Cohen's kappa |
 | `arbiter_stats.json` | How the GPT-6.1 Terra arbiter decided the conflicts, and its cost |
+| `batch_comparison.json` | Scores for 1 vs 2 articles per call, and the extra full-text run |
 | `criteria/` | Each review's original PICOS criteria, pre-AI keywords and temperature, taken unchanged from the published scripts |
 | `run_examples.sh` | Screens the datasets with any model through the ReviewCopilot CLI |
 | `evaluate_examples.py` | Scores runs against the human decisions, following the original `human_decision_alignment.py` |
 | `dual_reviewer.py`, `arbiter.py` | Combine two reviewers (include on conflict), or send the conflicts to an arbiter |
-| `build_reviewers_report.py` | Rebuilds `ai_reviewers_benchmark.html` from the score files |
+| `build_reviewers_report.py`, `build_settings_report.py` | Rebuild the reports from the score files and runs |
 
 The raw datasets (records, abstracts, PDFs and the human decisions) and the per-record AI outputs are not included here. The Juice dataset ships with the app as `Juice.zip`.
 

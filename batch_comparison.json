@@ -1,0 +1,401 @@
+{
+ "title_abstract": {
+  "juice_ta": {
+   "original": {
+    "final": "22/22",
+    "final_recall": 1.0,
+    "sens": 0.7176470588235294,
+    "spec": 0.9845173041894353,
+    "ai_includes": 78,
+    "saved": 0.9340659340659341,
+    "missed": [],
+    "cost": null,
+    "settings": "published run (GPT-4 era, T=0)"
+   },
+   "b2_run1": {
+    "final": "22/22",
+    "final_recall": 1.0,
+    "sens": 0.7058823529411765,
+    "spec": 0.9845173041894353,
+    "ai_includes": 77,
+    "saved": 0.9349112426035503,
+    "missed": [],
+    "cost": 0.166012,
+    "settings": "gpt-6-luna effort=none T=0.0"
+   },
+   "b2_run2": {
+    "final": "22/22",
+    "final_recall": 1.0,
+    "sens": 0.6823529411764706,
+    "spec": 0.9872495446265938,
+    "ai_includes": 72,
+    "saved": 0.9391377852916314,
+    "missed": [],
+    "cost": 0.166077,
+    "settings": "gpt-6-luna effort=none T=0.0"
+   },
+   "b1_w50": {
+    "final": "22/22",
+    "final_recall": 1.0,
+    "sens": 0.6823529411764706,
+    "spec": 0.9890710382513661,
+    "ai_includes": 70,
+    "saved": 0.9408284023668639,
+    "missed": [],
+    "cost": 0.215917,
+    "settings": "gpt-6-luna effort=none T=0.0"
+   },
+   "ft_run1": {
+    "final": "22/22",
+    "final_recall": 1.0,
+    "sens": 0.6823529411764706,
+    "spec": 0.9808743169398907,
+    "ai_includes": 79,
+    "saved": 0.9332206255283179,
+    "missed": [],
+    "cost": 0.237555,
+    "settings": "gpt-6-luna effort=medium T=default"
+   }
+  },
+  "fiber_ta": {
+   "original": {
+    "final": "19/19",
+    "final_recall": 1.0,
+    "sens": 0.5660377358490566,
+    "spec": 0.8997668997668997,
+    "ai_includes": 73,
+    "saved": 0.8485477178423236,
+    "missed": [],
+    "cost": null,
+    "settings": "published run (GPT-4 era, T=0)"
+   },
+   "b2_run1": {
+    "final": "16/19",
+    "final_recall": 0.8421052631578947,
+    "sens": 0.5660377358490566,
+    "spec": 0.8321678321678322,
+    "ai_includes": 102,
+    "saved": 0.7883817427385892,
+    "missed": [
+     "Intestinal obstruction from cecal bezoar; a complication of fiber-containing tub",
+     "Intestinal Obstruction Secondary to Enteral Feedings in Burn Trauma Patients",
+     "The effects of psyllium hydrophilic mucilloid on diarrhea in enterally fed patie"
+    ],
+    "cost": 0.064745,
+    "settings": "gpt-6-luna effort=none T=0.0"
+   },
+   "b2_run2": {
+    "final": "17/19",
+    "final_recall": 0.8947368421052632,
+    "sens": 0.6415094339622641,
+    "spec": 0.8344988344988346,
+    "ai_includes": 105,
+    "saved": 0.7821576763485477,
+    "missed": [
+     "Intestinal Obstruction Secondary to Enteral Feedings in Burn Trauma Patients",
+     "The effects of psyllium hydrophilic mucilloid on diarrhea in enterally fed patie"
+    ],
+    "cost": 0.064908,
+    "settings": "gpt-6-luna effort=none T=0.0"
+   },
+   "b1_w50": {
+    "final": "16/19",
+    "final_recall": 0.8421052631578947,
+    "sens": 0.6415094339622641,
+    "spec": 0.8811188811188811,
+    "ai_includes": 85,
+    "saved": 0.8236514522821576,
+    "missed": [
+     "Banana flakes control diarrhea in enterally fed patients",
+     "Intestinal Obstruction Secondary to Enteral Feedings in Burn Trauma Patients",
+     "The effects of psyllium hydrophilic mucilloid on diarrhea in enterally fed patie"
+    ],
+    "cost": 0.084594,
+    "settings": "gpt-6-luna effort=none T=0.0"
+   },
+   "ft_run1": {
+    "final": "13/19",
+    "final_recall": 0.6842105263157895,
+    "sens": 0.49056603773584906,
+    "spec": 0.8811188811188811,
+    "ai_includes": 77,
+    "saved": 0.8402489626556017,
+    "missed": [
+     "Banana flakes control diarrhea in enterally fed patients",
+     "Influence of synbiotic containing Lactobacillus acidophilus La5 , Bifidobacteriu",
+     "Intestinal obstruction from cecal bezoar; a complication of fiber-containing tub",
+     "Intestinal Obstruction Secondary to Enteral Feedings in Burn Trauma Patients",
+     "Relationship Between Dietary Fiber Intake and Short-Chain Fatty Acid\u201a\u00c4\u00ecProducing",
+     "The effects of psyllium hydrophilic mucilloid on diarrhea in enterally fed patie"
+    ],
+    "cost": 0.110566,
+    "settings": "gpt-6-luna effort=medium T=default"
+   }
+  },
+  "meijboom_ta": {
+   "original": {
+    "final": "36/37",
+    "final_recall": 0.972972972972973,
+    "sens": 0.972972972972973,
+    "spec": 0.6923076923076923,
+    "ai_includes": 296,
+    "saved": 0.6643990929705215,
+    "missed": [
+     "Open-label non-mandatory transitioning from originators to biosimilars in routin"
+    ],
+    "cost": null,
+    "settings": "published run (GPT-4 era, T=0)"
+   },
+   "b2_run1": {
+    "final": "35/37",
+    "final_recall": 0.9459459459459459,
+    "sens": 0.9459459459459459,
+    "spec": 0.8153846153846154,
+    "ai_includes": 191,
+    "saved": 0.7834467120181405,
+    "missed": [
+     "FRI0101 NON-MEDICAL SWITCHING FROM ORIGINATOR TO BIOSIMILAR ETANERCEPT \u2013 NO EVID",
+     "Open-label non-mandatory transitioning from originators to biosimilars in routin"
+    ],
+    "cost": 0.120831,
+    "settings": "gpt-6-luna effort=none T=0.0"
+   },
+   "b2_run2": {
+    "final": "35/37",
+    "final_recall": 0.9459459459459459,
+    "sens": 0.9459459459459459,
+    "spec": 0.8118343195266272,
+    "ai_includes": 194,
+    "saved": 0.780045351473923,
+    "missed": [
+     "FRI0101 NON-MEDICAL SWITCHING FROM ORIGINATOR TO BIOSIMILAR ETANERCEPT \u2013 NO EVID",
+     "Open-label non-mandatory transitioning from originators to biosimilars in routin"
+    ],
+    "cost": 0.121142,
+    "settings": "gpt-6-luna effort=none T=0.0"
+   },
+   "b1_w50": {
+    "final": "35/37",
+    "final_recall": 0.9459459459459459,
+    "sens": 0.9459459459459459,
+    "spec": 0.829585798816568,
+    "ai_includes": 179,
+    "saved": 0.7970521541950113,
+    "missed": [
+     "FRI0101 NON-MEDICAL SWITCHING FROM ORIGINATOR TO BIOSIMILAR ETANERCEPT \u2013 NO EVID",
+     "Open-label non-mandatory transitioning from originators to biosimilars in routin"
+    ],
+    "cost": 0.150985,
+    "settings": "gpt-6-luna effort=none T=0.0"
+   },
+   "ft_run1": {
+    "final": "34/37",
+    "final_recall": 0.918918918918919,
+    "sens": 0.918918918918919,
+    "spec": 0.8437869822485207,
+    "ai_includes": 166,
+    "saved": 0.8117913832199546,
+    "missed": [
+     "The switch from etanercept originator to SB4: data from a real-life experience o",
+     "FRI0101 NON-MEDICAL SWITCHING FROM ORIGINATOR TO BIOSIMILAR ETANERCEPT \u2013 NO EVID",
+     "Open-label non-mandatory transitioning from originators to biosimilars in routin"
+    ],
+    "cost": 0.173811,
+    "settings": "gpt-6-luna effort=medium T=default"
+   }
+  },
+  "prediabetes_ta": {
+   "original": {
+    "final": "45/45",
+    "final_recall": 1.0,
+    "sens": 1.0,
+    "spec": 0.8275065010112684,
+    "ai_includes": 642,
+    "saved": 0.8168853394181403,
+    "missed": [],
+    "cost": null,
+    "settings": "published run (GPT-4 era, T=0)"
+   },
+   "b2_run1": {
+    "final": "44/45",
+    "final_recall": 0.9777777777777777,
+    "sens": 0.9777777777777777,
+    "spec": 0.902340364056631,
+    "ai_includes": 382,
+    "saved": 0.8910439247005134,
+    "missed": [
+     "Effect of regression from prediabetes to normal glucose regulation on long-term "
+    ],
+    "cost": 0.530268,
+    "settings": "gpt-6-luna effort=none T=0.0"
+   },
+   "b2_run2": {
+    "final": "44/45",
+    "final_recall": 0.9777777777777777,
+    "sens": 0.9777777777777777,
+    "spec": 0.903207165559087,
+    "ai_includes": 379,
+    "saved": 0.8918996006845408,
+    "missed": [
+     "Effect of regression from prediabetes to normal glucose regulation on long-term "
+    ],
+    "cost": 0.527909,
+    "settings": "gpt-6-luna effort=none T=0.0"
+   },
+   "b1_w50": {
+    "final": "43/45",
+    "final_recall": 0.9555555555555556,
+    "sens": 0.9555555555555556,
+    "spec": 0.9193874602715978,
+    "ai_includes": 322,
+    "saved": 0.908157444381061,
+    "missed": [
+     "Effect of regression from prediabetes to normal glucose regulation on long-term ",
+     "Changes in insulin secretion and insulin sensitivity in relation to the glycemic"
+    ],
+    "cost": 0.67484,
+    "settings": "gpt-6-luna effort=none T=0.0"
+   },
+   "ft_run1": {
+    "final": "43/45",
+    "final_recall": 0.9555555555555556,
+    "sens": 0.9555555555555556,
+    "spec": 0.9014735625541751,
+    "ai_includes": 384,
+    "saved": 0.8904734740444952,
+    "missed": [
+     "3 years of liraglutide versus placebo for type 2 diabetes risk reduction and wei",
+     "Effect of regression from prediabetes to normal glucose regulation on long-term "
+    ],
+    "cost": 0.815676,
+    "settings": "gpt-6-luna effort=medium T=default"
+   }
+  }
+ },
+ "full_text": {
+  "juice_ft": {
+   "orig. 1": {
+    "tp": 18,
+    "fn": 4,
+    "fp": 26,
+    "tn": 35,
+    "recall": 0.8181818181818182,
+    "spec": 0.5737704918032787,
+    "cost": null,
+    "settings": "published run (GPT-4 era, T=0)"
+   },
+   "orig. 2": {
+    "tp": 21,
+    "fn": 1,
+    "fp": 32,
+    "tn": 30,
+    "recall": 0.9545454545454546,
+    "spec": 0.4838709677419355,
+    "cost": null,
+    "settings": "published run (GPT-4 era, T=0)"
+   },
+   "b2_run1": {
+    "tp": 12,
+    "fn": 10,
+    "fp": 0,
+    "tn": 62,
+    "recall": 0.5454545454545454,
+    "spec": 1.0,
+    "cost": 0.083726,
+    "settings": "gpt-6-luna effort=none T=0.0"
+   },
+   "ft_run1": {
+    "tp": 20,
+    "fn": 2,
+    "fp": 9,
+    "tn": 53,
+    "recall": 0.9090909090909091,
+    "spec": 0.8548387096774194,
+    "cost": 0.094687,
+    "settings": "gpt-6-luna effort=medium T=default"
+   },
+   "ft_run2": {
+    "tp": 20,
+    "fn": 2,
+    "fp": 10,
+    "tn": 52,
+    "recall": 0.9090909090909091,
+    "spec": 0.8387096774193549,
+    "cost": 0.093345,
+    "settings": "gpt-6-luna effort=medium T=default"
+   },
+   "ft_w50": {
+    "tp": 17,
+    "fn": 5,
+    "fp": 9,
+    "tn": 53,
+    "recall": 0.7727272727272727,
+    "spec": 0.8548387096774194,
+    "cost": 0.094193,
+    "settings": "gpt-6-luna effort=medium T=default"
+   }
+  },
+  "fiber_ft": {
+   "orig. 1": {
+    "tp": 19,
+    "fn": 0,
+    "fp": 14,
+    "tn": 10,
+    "recall": 1.0,
+    "spec": 0.4166666666666667,
+    "cost": null,
+    "settings": "published run (GPT-4 era, T=0)"
+   },
+   "orig. 2": {
+    "tp": 16,
+    "fn": 3,
+    "fp": 9,
+    "tn": 16,
+    "recall": 0.8421052631578947,
+    "spec": 0.64,
+    "cost": null,
+    "settings": "published run (GPT-4 era, T=0)"
+   },
+   "b2_run1": {
+    "tp": 10,
+    "fn": 9,
+    "fp": 9,
+    "tn": 16,
+    "recall": 0.5263157894736842,
+    "spec": 0.64,
+    "cost": 0.038496,
+    "settings": "gpt-6-luna effort=none T=0.0"
+   },
+   "ft_run1": {
+    "tp": 11,
+    "fn": 8,
+    "fp": 6,
+    "tn": 19,
+    "recall": 0.5789473684210527,
+    "spec": 0.76,
+    "cost": 0.045043,
+    "settings": "gpt-6-luna effort=medium T=default"
+   },
+   "ft_run2": {
+    "tp": 11,
+    "fn": 8,
+    "fp": 7,
+    "tn": 18,
+    "recall": 0.5789473684210527,
+    "spec": 0.72,
+    "cost": 0.044089,
+    "settings": "gpt-6-luna effort=medium T=default"
+   },
+   "ft_w50": {
+    "tp": 12,
+    "fn": 7,
+    "fp": 6,
+    "tn": 19,
+    "recall": 0.631578947368421,
+    "spec": 0.76,
+    "cost": 0.044035,
+    "settings": "gpt-6-luna effort=medium T=default"
+   }
+  }
+ }
+}

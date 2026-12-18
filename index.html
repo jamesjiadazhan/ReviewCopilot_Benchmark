@@ -150,6 +150,14 @@ nav.top { display: flex; gap: 16px; flex-wrap: wrap; font-size: 14px; } nav.top 
       <li>An <b>arbiter</b> made screening more precise, not more sensitive.</li></ul>
       <span class="go">Open report →</span>
     </a>
+    <a class="card-link" href="settings_benchmark.html">
+      <div class="eyebrow">Report 3</div>
+      <h3>Screening settings</h3>
+      <p>Articles per API call (1 vs 2) and parallel API calls (6 vs 50), plus how much full-text decisions vary between identical runs.</p>
+      <ul><li>Two articles per call kept as many included studies as one, for 28% less.</li>
+      <li>50 parallel calls: about 3.6× faster overall, with no errors.</li></ul>
+      <span class="go">Open report →</span>
+    </a>
   </div>
 </section>
 
@@ -168,7 +176,7 @@ nav.top { display: flex; gap: 16px; flex-wrap: wrap; font-size: 14px; } nav.top 
 <section aria-labelledby="h-rec">
   <div class="section-head"><h2 id="h-rec">What we recommend</h2></div>
   <ul class="plain">
-    <li><b>Title/abstract:</b> GPT-6 Luna, effort <code>none</code>, temperature 0. If missing a study is costly, add a <b>different</b> model as a second reviewer and include the conflicts.</li>
+    <li><b>Title/abstract:</b> GPT-6 Luna, effort <code>none</code>, temperature 0, 2 articles per API call, 50 parallel calls. If missing a study is costly, add a <b>different</b> model as a second reviewer and include the conflicts.</li>
     <li><b>Full text:</b> GPT-6 Luna, effort <code>medium</code>. Two Luna runs with an arbiter trim false positives at the same recall.</li>
     <li><b>Always</b> check sensitivity on a pilot labelled by humans before a full run. AI screening is a second reviewer, not a replacement.</li>
   </ul>
@@ -179,5 +187,5 @@ nav.top { display: flex; gap: 16px; flex-wrap: wrap; font-size: 14px; } nav.top 
   <p>The scripts, criteria and score files are in the <a href="https://github.com/jamesjiadazhan/ReviewCopilot_Benchmark" style="color:var(--accent)">benchmark repository</a>, and the Juice dataset ships with the app. Each run's model, reasoning effort and the temperature actually sent are recorded with its results.</p>
 </section>
 
-<footer>Runs 16–18 December 2026. Scores: <a href="effort_comparison.json">effort_comparison.json</a> · <a href="reviewer_comparison.json">reviewer_comparison.json</a> · <a href="dual_agreement.json">dual_agreement.json</a> · <a href="arbiter_stats.json">arbiter_stats.json</a>.</footer>
+<footer>Runs 16–18 December 2026. Scores: <a href="effort_comparison.json">effort_comparison.json</a> · <a href="reviewer_comparison.json">reviewer_comparison.json</a> · <a href="dual_agreement.json">dual_agreement.json</a> · <a href="arbiter_stats.json">arbiter_stats.json</a> · <a href="batch_comparison.json">batch_comparison.json</a>.</footer>
 </div>

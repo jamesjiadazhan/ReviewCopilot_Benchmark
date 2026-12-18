@@ -1,0 +1,156 @@
+<title>Screening Settings Benchmark</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="How many articles per API call, and how many parallel calls, for AI screening with ReviewCopilot.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a single reading column (report) with full-width chart/table blocks; sections follow the screening pipeline. */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --ink: #17202b;
+  --ink-2: #5b6573;
+  --rule: #dfe3e9;
+  --grid: #e8ebef;
+  --axis: #bcc3cc;
+  --accent: #1d5fa8;
+  --accent-soft: #e5eef9;
+  --good: #116a2b;
+  --good-soft: #e3f3e7;
+  --warn: #8a5a00;
+  --warn-soft: #fbf1db;
+  --s-orig: #8b929c;
+  --s-orig2: #b9bec5;
+  --s-none: #257de0;
+  --s-low: #f47230;
+  --s-medium: #00b894;
+  --font-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1318; --surface: #171c23; --ink: #e8ecf1; --ink-2: #9aa4b1; --rule: #2a323d; --grid: #252c36; --axis: #48525e;
+    --accent: #79aef0; --accent-soft: #1a2a40; --good: #5ccf7e; --good-soft: #15301f; --warn: #e5b450; --warn-soft: #33290f;
+    --s-orig: #8d949e; --s-orig2: #5d646d; --s-none: #338ced; --s-low: #e76624; --s-medium: #00a888;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1318; --surface: #171c23; --ink: #e8ecf1; --ink-2: #9aa4b1; --rule: #2a323d; --grid: #252c36; --axis: #48525e;
+  --accent: #79aef0; --accent-soft: #1a2a40; --good: #5ccf7e; --good-soft: #15301f; --warn: #e5b450; --warn-soft: #33290f;
+  --s-orig: #8d949e; --s-orig2: #5d646d; --s-none: #338ced; --s-low: #e76624; --s-medium: #00a888;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+.wrap { max-width: 1040px; margin: 0 auto; display: grid; gap: 40px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: clamp(30px, 4.2vw, 42px); font-weight: 600; letter-spacing: -0.01em; }
+h2 { font-size: 24px; font-weight: 600; }
+h3 { font-size: 17px; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.lede { color: var(--ink-2); font-size: 16px; }
+header { display: grid; gap: 12px; }
+section { display: grid; gap: 16px; min-width: 0; }
+.section-head { display: grid; gap: 6px; border-top: 2px solid var(--ink); padding-top: 14px; }
+.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 20px; display: grid; gap: 14px; min-width: 0; }
+.findings { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.finding { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 18px; display: grid; gap: 6px; align-content: start; }
+.finding .k { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+.finding .v { font-family: var(--font-display); font-size: 22px; font-weight: 600; }
+.finding p { font-size: 14px; color: var(--ink-2); }
+.pill { display: inline-block; font-family: var(--font-mono); font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; font-size: 12.5px; color: var(--ink-2); background: var(--bg); line-height: 1.3; }
+th.num { min-width: 88px; white-space: normal; font-family: var(--font-body); font-size: 12.5px; }
+#tblDatasets td:first-child, #tblFtDatasets td:last-child { min-width: 240px; }
+#tblRuns td:first-child, #tblRuns td:nth-child(2) { min-width: 160px; }
+tbody tr:last-child td { border-bottom: none; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--font-mono); font-size: 13.5px; white-space: nowrap; }
+th.num { text-align: right; }
+td .sub { display: block; color: var(--ink-2); font-size: 12px; }
+tr.group td { background: var(--bg); font-weight: 600; font-size: 13px; }
+.best { color: var(--good); font-weight: 600; }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 7px; vertical-align: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; }
+.chart { position: relative; min-width: 0; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { fill: var(--ink-2); font-family: var(--font-body); font-size: 12px; }
+.chart .grid { stroke: var(--grid); stroke-width: 1; }
+.chart .base { stroke: var(--axis); stroke-width: 1; }
+.chart .bar { transition: opacity .15s; }
+.chart .hit { fill: transparent; cursor: default; }
+.chart.hovering .bar { opacity: .35; }
+.chart.hovering .bar.on { opacity: 1; }
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 12.5px; line-height: 1.4; padding: 7px 10px; border-radius: 6px; white-space: nowrap; transform: translate(-50%, -100%); margin-top: -8px; z-index: 2; }
+.tip b { font-weight: 600; }
+.defs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.def { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 16px; display: grid; gap: 6px; align-content: start; }
+.def .formula { font-family: var(--font-mono); font-size: 12.5px; color: var(--accent); }
+.def p { font-size: 14px; color: var(--ink-2); }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 12px 14px; font-size: 14px; }
+.note b { color: var(--warn); }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 6px; max-width: 72ch; }
+footer { color: var(--ink-2); font-size: 13px; border-top: 1px solid var(--rule); padding-top: 14px; }
+code { font-family: var(--font-mono); font-size: 0.92em; }
+@media (prefers-reduced-motion: reduce) { .chart .bar { transition: none; } }
+
+nav.top { display: flex; gap: 16px; flex-wrap: wrap; font-size: 14px; } nav.top a { color: var(--accent); }
+tr.total td { font-weight: 600; background: var(--bg); }
+.verdict { border-left: 4px solid var(--accent); }
+</style>
+<div class="wrap">
+<header>
+  <nav class="top"><a href="index.html">← Benchmark home</a><a href="luna_effort_benchmark.html">Luna reasoning effort</a><a href="ai_reviewers_benchmark.html">AI reviewer strategies</a><a href="https://github.com/jamesjiadazhan/ReviewCopilot">ReviewCopilot app</a></nav>
+  <div class="eyebrow">ReviewCopilot · validation benchmark · December 2026</div>
+  <h1>Screening Settings Benchmark</h1>
+  <p class="lede">Two throughput settings, tested with GPT-6 Luna on the four published reviews: how many title/abstract <b>articles go into one API call</b> (1 or 2), and how many <b>API calls run in parallel</b> (6 or 50). Title/abstract runs used effort <code>none</code> at temperature 0; full text used effort <code>medium</code>.</p>
+</header>
+
+<section aria-labelledby="h-find">
+  <div class="section-head"><h2 id="h-find">Key findings</h2></div>
+  <div class="findings">
+    <div class="finding verdict"><div class="k">Articles per API call</div><div class="v">Keep 2</div><p>One article per call kept 116 of 123 finally included studies, against 117 and 118 for two per call: no gain in recall. It was stricter: 13% fewer records to read and higher specificity on every review. But it cost 28% more, because the instructions are sent once per article.</p></div>
+    <div class="finding verdict"><div class="k">Parallel calls</div><div class="v">50: 3.6× faster</div><p>All six runs finished with <b>0 errors</b> at 50 parallel calls. The four reviews plus both full-text sets took 6.0 min, against 21.6 min at 6 parallel calls. Parallelism does not change the decisions, only the speed. 50 is now the default.</p></div>
+    <div class="finding"><div class="k">Full text varies between runs</div><div class="v">Juice: 17–20 of 22</div><p>At effort <code>medium</code> (default temperature), three identical full-text runs kept 20, 20 and 17 of the 22 Juice studies. Use a second reviewer, or review the excluded PDFs, when every study matters.</p></div>
+  </div>
+</section>
+
+<section aria-labelledby="h-batch">
+  <div class="section-head"><h2 id="h-batch">Articles per API call (title/abstract)</h2><p class="lede">Two independent runs at 2 articles per call show the run-to-run variation; differences smaller than that are noise. Cells show finally included studies kept, with sensitivity and specificity against the human title/abstract decisions.</p></div>
+  <div class="table-wrap"><table><thead><tr><th>Review</th><th class="num">2 per call · run 1</th><th class="num">2 per call · run 2</th><th class="num">1 per call</th></tr></thead><tbody><tr><td>Juice</td><td class="num">22/22<span class='sub'>sens 0.706 · spec 0.985</span></td><td class="num">22/22<span class='sub'>sens 0.682 · spec 0.987</span></td><td class="num">22/22<span class='sub'>sens 0.682 · spec 0.989</span></td></tr><tr><td>Fiber</td><td class="num">16/19<span class='sub'>sens 0.566 · spec 0.832</span></td><td class="num">17/19<span class='sub'>sens 0.642 · spec 0.834</span></td><td class="num">16/19<span class='sub'>sens 0.642 · spec 0.881</span></td></tr><tr><td>Meijboom_2022</td><td class="num">35/37<span class='sub'>sens 0.946 · spec 0.815</span></td><td class="num">35/37<span class='sub'>sens 0.946 · spec 0.812</span></td><td class="num">35/37<span class='sub'>sens 0.946 · spec 0.830</span></td></tr><tr><td>prediabetes</td><td class="num">44/45<span class='sub'>sens 0.978 · spec 0.902</span></td><td class="num">44/45<span class='sub'>sens 0.978 · spec 0.903</span></td><td class="num">43/45<span class='sub'>sens 0.956 · spec 0.919</span></td></tr><tr class="total"><td><b>All four reviews</b></td><td class="num"><b>117/123</b></td><td class="num"><b>118/123</b></td><td class="num"><b>116/123</b></td></tr></tbody></table></div>
+  <h3>Records to read and cost</h3>
+  <div class="table-wrap"><table><thead><tr><th>Review</th><th class="num">2 per call · run 1</th><th class="num">2 per call · run 2</th><th class="num">1 per call</th></tr></thead><tbody><tr><td>Juice</td><td class="num">77<span class='sub'>$0.166</span></td><td class="num">72<span class='sub'>$0.166</span></td><td class="num">70<span class='sub'>$0.216</span></td></tr><tr><td>Fiber</td><td class="num">102<span class='sub'>$0.065</span></td><td class="num">105<span class='sub'>$0.065</span></td><td class="num">85<span class='sub'>$0.085</span></td></tr><tr><td>Meijboom_2022</td><td class="num">191<span class='sub'>$0.121</span></td><td class="num">194<span class='sub'>$0.121</span></td><td class="num">179<span class='sub'>$0.151</span></td></tr><tr><td>prediabetes</td><td class="num">382<span class='sub'>$0.530</span></td><td class="num">379<span class='sub'>$0.528</span></td><td class="num">322<span class='sub'>$0.675</span></td></tr><tr class="total"><td><b>All four reviews</b></td><td class="num"><b>752</b><span class='sub'>$0.88 · 4.5M in / 0.86M out tokens</span></td><td class="num"><b>750</b><span class='sub'>$0.88 · 4.5M in / 0.86M out tokens</span></td><td class="num"><b>656</b><span class='sub'>$1.13 · 6.6M in / 0.93M out tokens</span></td></tr></tbody></table></div>
+</section>
+
+<section aria-labelledby="h-par">
+  <div class="section-head"><h2 id="h-par">Parallel API calls</h2><p class="lede">Wall time of each run. The 6-parallel title/abstract runs sent 2 articles per call; the 50-parallel runs sent 1, so they made twice as many calls and were still about 4× faster. Measured on one OpenAI account; providers' rate limits differ, and the app retries rate-limited calls automatically.</p></div>
+  <div class="table-wrap"><table><thead><tr><th>Run</th><th class="num">6 parallel calls</th><th class="num">50 parallel calls</th><th class="num">Speed-up</th></tr></thead><tbody><tr><td>Juice · title/abstract</td><td class="num">227 s</td><td class="num">81 s</td><td class="num">2.8×</td></tr><tr><td>Fiber · title/abstract</td><td class="num">95 s</td><td class="num">23 s</td><td class="num">4.1×</td></tr><tr><td>Meijboom_2022 · title/abstract</td><td class="num">173 s</td><td class="num">34 s</td><td class="num">5.2×</td></tr><tr><td>prediabetes · title/abstract</td><td class="num">690 s</td><td class="num">156 s</td><td class="num">4.4×</td></tr><tr><td>Juice · full text (85 PDFs)</td><td class="num">71 s</td><td class="num">40 s</td><td class="num">1.8×</td></tr><tr><td>Fiber · full text (44 PDFs)</td><td class="num">39 s</td><td class="num">26 s</td><td class="num">1.5×</td></tr><tr class="total"><td><b>All six runs</b></td><td class="num"><b>21.6 min</b></td><td class="num"><b>6.0 min</b></td><td class="num"><b>3.6×</b></td></tr></tbody></table></div>
+</section>
+
+<section aria-labelledby="h-ft">
+  <div class="section-head"><h2 id="h-ft">Full text: three identical runs</h2><p class="lede">Same model, settings and PDFs. Reasoning models at effort <code>medium</code> run at their default temperature, so decisions vary between runs.</p></div>
+  <div class="table-wrap"><table><thead><tr><th>Dataset</th><th class="num">Run</th><th class="num">Recall</th><th class="num">Specificity</th><th class="num">TP/FN/FP/TN</th><th class="num">Cost</th></tr></thead><tbody><tr><td>Juice (85 PDFs)</td><td class="num">run 1 · 6 parallel</td><td class="num">0.909</td><td class="num">0.855</td><td class="num">20/2/9/53</td><td class="num">$0.095</td></tr><tr><td></td><td class="num">run 2 · 6 parallel</td><td class="num">0.909</td><td class="num">0.839</td><td class="num">20/2/10/52</td><td class="num">$0.093</td></tr><tr><td></td><td class="num">run 3 · 50 parallel</td><td class="num">0.773</td><td class="num">0.855</td><td class="num">17/5/9/53</td><td class="num">$0.094</td></tr><tr><td>Fiber (44 PDFs)</td><td class="num">run 1 · 6 parallel</td><td class="num">0.579</td><td class="num">0.760</td><td class="num">11/8/6/19</td><td class="num">$0.045</td></tr><tr><td></td><td class="num">run 2 · 6 parallel</td><td class="num">0.579</td><td class="num">0.720</td><td class="num">11/8/7/18</td><td class="num">$0.044</td></tr><tr><td></td><td class="num">run 3 · 50 parallel</td><td class="num">0.632</td><td class="num">0.760</td><td class="num">12/7/6/19</td><td class="num">$0.044</td></tr></tbody></table></div>
+</section>
+
+<section aria-labelledby="h-rec">
+  <div class="section-head"><h2 id="h-rec">Defaults in ReviewCopilot</h2></div>
+  <ul class="plain">
+    <li><b>2 articles per API call</b> at title/abstract (1 per call at full text). Choose 1 under <i>4 · Title/Abstract → Articles per API call</i> if fewer records to read is worth about 28% more cost.</li>
+    <li><b>50 parallel calls</b> for both stages. Lower it if your provider account has tight rate limits.</li>
+    <li>OpenAI <b>Flex processing</b> (Model tab) halves the price of GPT-6 Luna and GPT-6.1 Terra, at the cost of slower responses.</li>
+  </ul>
+</section>
+
+<footer>Run 16–18 December 2026 with GPT-6 Luna. Scores: <a href="batch_comparison.json">batch_comparison.json</a>.</footer>
+</div>
